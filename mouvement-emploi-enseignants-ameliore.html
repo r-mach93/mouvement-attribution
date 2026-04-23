@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mouvement de l'Emploi — Enseignants v6</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#081018;--bg-card:#0f1b27;--bg-card-hover:#152535;--bg-surface:#122131;--bg-soft:#16293d;--border:#28415a;--border-light:#355777;--text:#edf3f8;--text-muted:#98acbd;--text-dim:#6d859b;--accent:#1d9bf0;--accent-glow:rgba(29,155,240,.22);--accent-dark:#0d84d7;--green:#3ecf8e;--green-bg:rgba(62,207,142,.12);--green-border:rgba(62,207,142,.26);--red:#ff6b6b;--red-bg:rgba(255,107,107,.12);--red-border:rgba(255,107,107,.24);--yellow:#f4c95d;--yellow-bg:rgba(244,201,93,.12);--yellow-border:rgba(244,201,93,.24);--orange:#ff8a3d;--purple:#6588ff;--cyan:#4fd1c5;--radius:18px;--radius-sm:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;letter-spacing:-.01em}
+body::before{content:'';position:fixed;inset:-20%;background:
+radial-gradient(circle at 14% 18%,rgba(79,209,197,.10) 0%,transparent 26%),
+radial-gradient(circle at 84% 12%,rgba(244,201,93,.08) 0%,transparent 22%),
+radial-gradient(circle at 72% 82%,rgba(29,155,240,.10) 0%,transparent 28%),
+linear-gradient(180deg,#081018 0%,#0a1420 48%,#081018 100%);
+z-index:0;pointer-events:none}
+.app{position:relative;z-index:1}
+.header{padding:16px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);backdrop-filter:blur(18px);background:rgba(8,16,24,.72);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-icon{width:46px;height:46px;background:linear-gradient(135deg,#1d9bf0,#4fd1c5 60%,#f4c95d);border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#081018;box-shadow:0 14px 30px rgba(29,155,240,.20)}
+.logo-copy{display:flex;flex-direction:column;gap:2px}
+.logo-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);font-weight:700}
+.logo h1{font-family:'Fraunces',serif;font-size:24px;line-height:1;font-weight:800}.logo h1 span{color:#7fd6ff}
+.logo-copy p{font-size:11px;color:var(--text-muted)}
+.header-right{display:flex;align-items:center;gap:8px}
+.hb{font-size:10px;padding:3px 9px;border-radius:14px;font-weight:600}
+.hb{padding:6px 11px;border:1px solid transparent;border-radius:999px}
+.hb.tour{background:rgba(29,155,240,.12);border-color:rgba(29,155,240,.24);color:#7fd6ff}
+.hb.ver{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:var(--text-dim)}
+.hb.undo{background:rgba(101,136,255,.12);border-color:rgba(101,136,255,.22);color:#9cb3ff;cursor:pointer}.hb.undo:hover{background:rgba(101,136,255,.2)}
+.hb.save{background:var(--green-bg);border-color:var(--green-border);color:var(--green);cursor:pointer}.hb.save:hover{background:rgba(62,207,142,.2)}
+.hb.save.saving{animation:pulse .6s}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.save-indicator{font-size:10px;color:var(--text-dim)}
+.save-indicator.just-saved{color:var(--green)}
+.main{max-width:1520px;margin:0 auto;padding:22px 30px 34px}
+.intro-panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;margin:0 0 14px 0;padding:22px 24px;border:1px solid rgba(125,178,214,.16);border-radius:28px;background:
+linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),
+radial-gradient(circle at top right,rgba(244,201,93,.14),transparent 34%),
+radial-gradient(circle at bottom left,rgba(79,209,197,.14),transparent 30%),
+var(--bg-card);
+box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.intro-eyebrow{display:inline-flex;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#cfe3f3;margin-bottom:12px}
+.intro-panel h2{font-family:'Fraunces',serif;font-size:31px;line-height:1.08;max-width:14ch;margin-bottom:10px}
+.intro-panel p{font-size:12px;line-height:1.7;color:var(--text-muted);max-width:58ch}
+.intro-flow{display:grid;gap:10px;align-content:start}
+.flow-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);color:var(--text-muted);font-size:11px}
+.flow-chip strong{color:var(--text)}
+.flow-chip span{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d9bf0,#4fd1c5);color:#081018;font-weight:800;flex-shrink:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:none;border-radius:14px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .22s ease;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.10)}
+.btn:hover{transform:translateY(-1px)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#46b5ff);color:#fff}.btn-accent:hover{background:linear-gradient(135deg,var(--accent-dark),#2ea5f6)}
+.btn-green{background:linear-gradient(135deg,var(--green),#29b97b);color:#072012;box-shadow:0 12px 24px rgba(62,207,142,.18)}.btn-green:hover{transform:translateY(-1px)}
+.btn-green:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-outline{background:rgba(255,255,255,.025);border:1px solid var(--border);color:var(--text-muted);box-shadow:none}.btn-outline:hover{border-color:var(--accent);color:var(--text);background:rgba(29,155,240,.07)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#DC2626}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-cyan{background:var(--cyan);color:#082229}
+.btn-sm{padding:7px 11px;font-size:10px}
+.btn-xs{padding:5px 8px;font-size:9px;border-radius:10px}
+
+/* Upload */
+.upload-zone{border:1px dashed rgba(125,178,214,.34);border-radius:28px;padding:34px 22px;text-align:center;cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.03),rgba(255,255,255,.015)),var(--bg-card);position:relative;overflow:hidden;transition:all .3s;box-shadow:0 18px 42px rgba(0,0,0,.16)}
+.upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(79,209,197,.14),transparent 28%),linear-gradient(135deg,rgba(29,155,240,.05),rgba(244,201,93,.04));opacity:.9;transition:opacity .3s;pointer-events:none;z-index:0}
+.upload-zone:hover{border-color:rgba(127,214,255,.6);background:var(--bg-card-hover);transform:translateY(-1px)}.upload-zone:hover::before{opacity:1}
+.upload-zone>*{position:relative;z-index:1}
+.upload-zone h3{font-size:16px;font-weight:800;margin:8px 0 6px}.upload-zone p{color:var(--text-muted);font-size:11px;line-height:1.6;max-width:74ch;margin:0 auto}
+
+.file-info{display:none;margin-top:12px;padding:12px 16px;background:rgba(255,255,255,.035);border:1px solid var(--border);border-radius:16px;align-items:center;justify-content:space-between;font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.08)}.file-info.visible{display:flex}
+.anomalies-box{display:none;margin-top:10px;padding:10px 14px;background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:var(--radius);font-size:11px;color:#D4A90A;max-height:150px;overflow-y:auto}.anomalies-box.visible{display:block}
+.anomalies-box h4{margin-bottom:5px;font-size:12px}.anomalies-box ul{margin-left:14px;line-height:1.6}
+
+.action-bar{display:none;margin-top:14px;padding:14px 18px;background:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid var(--border);border-radius:22px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:0 14px 34px rgba(0,0,0,.14)}.action-bar.visible{display:flex}
+.action-info{font-size:11px;color:var(--text-muted);line-height:1.6}.action-info strong{color:var(--text)}
+
+/* Tabs */
+.tabs-container{display:none;margin-top:18px}.tabs-container.visible{display:block}
+.tabs-nav{display:flex;gap:6px;background:rgba(255,255,255,.025);padding:6px;border-radius:22px;border:1px solid rgba(255,255,255,.08);overflow-x:auto;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.tab-btn{padding:9px 14px;background:transparent;border:none;color:var(--text-muted);font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;border-radius:16px;transition:all .2s;white-space:nowrap}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.05)}.tab-btn.active{color:#fff;background:linear-gradient(135deg,var(--accent),#46b5ff);box-shadow:0 10px 22px rgba(29,155,240,.22)}
+.tab-content{display:none;margin-top:12px;animation:fadeIn .25s}.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.search-bar{display:flex;gap:7px;margin-bottom:12px;align-items:center}
+.sinput{flex:1;max-width:340px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:inherit;font-size:11px;outline:none}.sinput:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(29,155,240,.12)}.sinput::placeholder{color:var(--text-dim)}
+.scount{font-size:9px;color:var(--text-dim)}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--border);border-radius:20px;padding:15px;position:relative;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.12)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.blue::after{background:var(--accent)}.stat-card.green::after{background:var(--green)}.stat-card.red::after{background:var(--red)}.stat-card.yellow::after{background:var(--yellow)}.stat-card.purple::after{background:var(--purple)}.stat-card.orange::after{background:var(--orange)}.stat-card.cyan::after{background:var(--cyan)}
+.stat-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.stat-value{font-size:26px;font-weight:800;font-family:'Fraunces',serif}
+.stat-sub{font-size:9px;color:var(--text-dim);margin-top:1px}
+
+/* Tables */
+.table-wrap{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.012));border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:10px}
+.table-wrap thead th{background:linear-gradient(135deg,#123a63,#0f547c);color:#fff;padding:10px 9px;text-align:left;font-weight:700;font-size:9px;text-transform:uppercase;position:sticky;top:0;z-index:2}
+.table-wrap tbody td{padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.05)}
+.table-wrap tbody tr:hover{background:rgba(255,255,255,.03)}
+.table-scroll{max-height:480px;overflow-y:auto}
+.table-scroll::-webkit-scrollbar{width:4px}.table-scroll::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:2px}
+
+.badge{display:inline-flex;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:700}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-border)}
+.badge-purple{background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.25)}
+.badge-cyan{background:rgba(6,182,212,.12);color:var(--cyan);border:1px solid rgba(6,182,212,.25)}
+
+.poste-block{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.012));border:1px solid var(--border);border-radius:22px;margin-bottom:12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.10)}
+.poste-header{background:linear-gradient(135deg,#1b5f90,#1480aa);color:#fff;padding:11px 15px;display:flex;justify-content:space-between;align-items:center}
+.poste-header h3{font-size:12px;font-weight:700}.poste-header .pm{font-size:9px;opacity:.85}
+.poste-block table{width:100%;border-collapse:collapse;font-size:10px}
+.poste-block thead th{background:var(--bg-surface);color:var(--text-muted);padding:6px 8px;font-size:9px;text-transform:uppercase}
+.poste-block tbody td{padding:5px 8px;border-bottom:1px solid var(--border)}
+
+.chart-container{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.012));border:1px solid var(--border);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 10px 24px rgba(0,0,0,.10)}
+.chart-title{font-size:11px;font-weight:600;margin-bottom:10px}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:14px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:40px;border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.bar-value{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--text)}
+.bar-label{margin-top:4px;font-size:8px;color:var(--text-muted)}
+
+/* Poste chips with diocese colors */
+.poste-grid{display:flex;flex-wrap:wrap;gap:4px}
+.pchip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;font-size:9px;font-weight:700;cursor:pointer;transition:all .15s;user-select:none;position:relative}
+.pchip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.pchip.excluded{background:var(--red-bg);border-color:var(--red-border);color:var(--red);text-decoration:line-through;opacity:.6}
+.pchip.coupled{border-color:var(--purple);background:rgba(168,85,247,.06)}
+.pchip .psv-tag{font-size:7px;padding:1px 4px;border-radius:3px;font-weight:700;margin-left:2px}
+.pchip .diocese-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chipx{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:rgba(239,68,68,.15);color:var(--red)}
+.pchip.excluded .chipx{background:rgba(34,197,94,.15);color:var(--green)}
+
+/* Autocomplete dropdown */
+.ac-wrap{position:relative;flex:1}
+.ac-wrap input{width:100%;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:inherit;font-size:11px;outline:none}
+.ac-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(29,155,240,.12)}
+.ac-wrap input::placeholder{color:var(--text-dim)}
+.ac-list{position:absolute;top:100%;left:0;right:0;max-height:200px;overflow-y:auto;background:var(--bg-card);border:1px solid var(--accent);border-radius:0 0 var(--radius-sm) var(--radius-sm);z-index:50;display:none}
+.ac-list.open{display:block}
+.ac-item{padding:6px 10px;font-size:10px;cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}
+.ac-item:hover{background:var(--bg-card-hover)}
+.ac-item .ac-diocese{font-size:8px;color:var(--text-dim)}.ac-item .ac-status{font-size:8px;padding:1px 4px;border-radius:3px}
+.ac-item .ac-code{color:var(--text-dim);font-size:8px;margin-left:auto}
+
+/* Forçage */
+.force-item{display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-left:3px solid var(--cyan);border-radius:var(--radius-sm);margin-bottom:5px;font-size:10px}
+.force-item b{color:var(--cyan)}
+
+/* Diocese management */
+.diocese-row{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:4px;font-size:10px}
+.diocese-row .d-swatch{width:14px;height:14px;border-radius:3px;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+
+.cand-row{display:flex;align-items:center;gap:5px;padding:5px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:4px;font-size:10px}
+.cand-row.excluded{opacity:.35;text-decoration:line-through;border-color:var(--red-border)}
+
+.diff-item{padding:7px 12px;border-radius:var(--radius-sm);margin-bottom:5px;font-size:10px;display:flex;align-items:center;gap:7px}
+.diff-item.changed{background:var(--yellow-bg);border:1px solid var(--yellow-border)}
+.diff-item.lost{background:var(--red-bg);border:1px solid var(--red-border)}
+.diff-item.gained{background:var(--green-bg);border:1px solid var(--green-border)}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,17,32,.85);backdrop-filter:blur(8px);z-index:200;justify-content:center;align-items:center}.modal-overlay.visible{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;max-width:650px;width:92%;max-height:80vh;overflow-y:auto;position:relative}
+.modal h3{font-size:14px;margin-bottom:10px}
+
+.alert-box{padding:9px 14px;border-radius:var(--radius-sm);margin-bottom:10px;font-size:10px;line-height:1.5}
+.alert-box.info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#93B5F6}
+.alert-box.warning{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#D4A90A}
+.alert-box.success{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+
+.modif-entry{display:flex;align-items:center;gap:7px;padding:5px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:4px;font-size:10px}
+.mi{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.mi.rm{background:var(--red-bg);color:var(--red)}.mi.rs{background:var(--green-bg);color:var(--green)}.mi.ad{background:rgba(59,130,246,.12);color:var(--accent)}
+.mt{color:var(--text-dim);font-size:8px;margin-left:auto}
+
+.non-place-item{background:var(--bg-card);border:1px solid var(--red-border);border-left:3px solid var(--red);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:5px}
+.non-place-item h4{font-size:11px;color:var(--red);margin-bottom:2px}.non-place-item p{font-size:9px;color:var(--text-muted)}
+
+.summary-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.summary-box h3{font-size:13px;margin-bottom:6px;color:var(--accent)}
+.summary-box p{font-size:10px;line-height:1.6;color:var(--text-muted)}
+.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.control-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.control-card h3{font-size:12px;margin-bottom:8px}
+.control-card p{font-size:10px;line-height:1.5;color:var(--text-muted)}
+.mini-kpis{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini-kpi{padding:6px 8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:10px}
+.checklist{display:grid;gap:6px}
+.check-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:10px}
+.check-item.ok{border-color:var(--green-border);background:rgba(34,197,94,.06)}
+.check-item.warn{border-color:var(--yellow-border);background:rgba(234,179,8,.06)}
+.check-item.danger{border-color:var(--red-border);background:rgba(239,68,68,.06)}
+.check-item strong{font-size:10px}
+.check-meta{font-size:9px;color:var(--text-dim)}
+.insight-list,.pressure-list{display:grid;gap:6px}
+.insight-item,.pressure-item{padding:8px 10px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:10px}
+.pressure-item b,.insight-item b{color:var(--text)}
+.muted-note{font-size:9px;color:var(--text-dim);margin-top:6px}
+.voeux-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.voeux-count{font-size:9px;color:var(--text-dim)}
+
+.gsec{margin-bottom:16px}.gsec h3{font-size:12px;font-weight:700;margin-bottom:6px}
+.add-row{display:flex;gap:4px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.add-row input,.add-row select{padding:5px 8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:10px;outline:none}
+.add-row input:focus{border-color:var(--accent)}.add-row input::placeholder{color:var(--text-dim)}
+.add-row input[type="color"]{width:30px;height:26px;padding:1px;cursor:pointer;border:1px solid var(--border);border-radius:4px;background:var(--bg-surface)}
+
+.voeux-list{list-style:none;margin:8px 0}
+.voeux-list li{display:flex;align-items:center;gap:5px;padding:5px 8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:3px;font-size:11px}
+.voeux-list .vn{color:var(--text-dim);font-weight:700;min-width:30px}
+.voeux-list .vd{cursor:pointer;color:var(--red);font-size:13px;padding:0 3px}
+
+.coupled-group{display:flex;align-items:center;gap:5px;padding:6px 10px;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);border-radius:var(--radius-sm);margin-bottom:4px;font-size:10px}
+
+.domino-chain{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.domino-chain::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(to bottom,var(--accent),var(--green))}
+.domino-chain h4{font-size:12px;margin-bottom:8px;padding-left:8px}
+.domino-step{display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:4px;font-size:10px;border-radius:var(--radius-sm)}
+.domino-step.upgrade{background:rgba(34,197,94,.06);border:1px solid var(--green-border)}
+.domino-step.freed{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2)}
+.domino-arrow{color:var(--text-dim);font-size:14px;text-align:center;padding:2px 0}
+.domino-actions{display:flex;gap:5px;margin-top:10px;padding-left:8px}
+.domino-summary{font-size:10px;color:var(--text-muted);padding:4px 0 0 8px}
+
+.export-bar{display:none;margin-top:14px;gap:6px;justify-content:flex-end;flex-wrap:wrap}.export-bar.visible{display:flex}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(11,17,32,.85);backdrop-filter:blur(8px);z-index:200;justify-content:center;align-items:center}.loading-overlay.visible{display:flex}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media print{body{background:#fff!important;color:#000!important}body::before,.header,.upload-zone,.file-info,.action-bar,.tabs-nav,.export-bar,.search-bar,.btn,.anomalies-box,.loading-overlay,.modal-overlay{display:none!important}.tabs-container,.tab-content{display:block!important}.main{padding:6px!important;max-width:100%!important}.table-wrap,.stat-card,.poste-block,.summary-box,.control-card{break-inside:avoid;border:1px solid #ccc!important;background:#fff!important}.table-wrap thead th{background:#1F4E79!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.badge,.stat-card::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}.table-scroll{max-height:none!important;overflow:visible!important}#tDio,#t0,#t5,#tF,#t6,#t7,#t8{display:none!important}.print-header{display:block!important}}
+.print-header{display:none}
+@media(max-width:900px){.intro-panel{grid-template-columns:1fr}.intro-panel h2{max-width:none}}
+@media(max-width:768px){
+  .header{padding:12px 14px;align-items:flex-start;gap:12px;flex-direction:column}
+  .main{padding:14px}
+  .logo h1{font-size:21px}
+  .logo-copy p{font-size:10px}
+  .intro-panel{padding:18px}
+  .intro-panel h2{font-size:24px}
+  .tabs-nav{border-radius:18px}
+  .tab-btn{padding:8px 11px}
+  .upload-zone{padding:28px 16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">ME</div>
+    <div class="logo-copy">
+      <span class="logo-kicker">Pilotage RH</span>
+      <h1>Mouvement <span>Emploi</span></h1>
+      <p>Attribution, arbitrage et suivi des voeux enseignants</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="save-indicator" id="saveInd"></span>
+    <div class="hb save" id="saveBtn" onclick="manualSave()" title="Sauvegarder">💾</div>
+    <div class="hb undo" id="undoBtn" onclick="undo()" style="display:none">↩</div>
+    <div class="hb tour" id="tourBadge">Tour 1</div>
+    <div class="hb ver">v6</div>
+  </div>
+</header>
+<main class="main">
+  <div class="print-header"><h1>Mouvement de l'Emploi</h1><p id="printDate"></p></div>
+  <div class="alert-box success" id="restoreBanner" style="display:none;cursor:pointer" onclick="restoreSession()">
+    💾 <strong>Session précédente trouvée</strong> — Cliquez pour restaurer
+    <button class="btn btn-outline btn-xs" style="margin-left:8px" onclick="event.stopPropagation();clearSession()">✕</button>
+  </div>
+  <section class="intro-panel">
+    <div>
+      <span class="intro-eyebrow">Application interne</span>
+      <h2>Pilotez chaque tour sans perdre la logique des affectations.</h2>
+      <p>Importez les candidatures, contrôlez la qualité des données, simulez les impacts sensibles puis consolidez vos tours avec une lecture claire des placements, des refus, des forçages et des effets domino.</p>
+    </div>
+    <div class="intro-flow">
+      <div class="flow-chip"><span>1</span><div><strong>Importer</strong><br>candidatures et postes</div></div>
+      <div class="flow-chip"><span>2</span><div><strong>Vérifier</strong><br>pilotage, anomalies et cas sensibles</div></div>
+      <div class="flow-chip"><span>3</span><div><strong>Attribuer</strong><br>simuler, arbitrer et exporter</div></div>
+    </div>
+  </section>
+  <div class="upload-zone" id="uz1"><div style="font-size:24px">📊</div><h3>Importer le fichier des candidatures</h3><p>Excel : Nom, Prénom, Priorité, Ancienneté, Vœux 1-8 (nom + code rectorat)<br>Ou fichier postes séparé : Poste, Diocèse, Statut (V/PSV), Code Rectorat</p><button class="btn btn-accent btn-sm" style="margin-top:8px" id="btnC1">Choisir un fichier</button><input type="file" id="fi1" accept=".xlsx,.xls" style="display:none"></div>
+  <div class="file-info" id="fileInfo"><span id="fLabel"></span><button class="btn btn-outline btn-xs" id="btnChg">Changer</button></div>
+  <div class="anomalies-box" id="anomBox"><h4>⚠️ Anomalies</h4><ul id="anomList"></ul></div>
+  <div class="action-bar" id="actBar">
+    <div class="action-info"><strong id="cntCand">0</strong> cand. · <strong id="cntPoste">0</strong> postes · <span id="exclInfo"></span> · <span class="hb tour" id="tourInfo">T1</span></div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <button class="btn btn-green" id="btnRun">▶ Lancer l'attribution</button>
+    </div>
+  </div>
+  <div class="loading-overlay" id="loading"><div style="text-align:center"><div class="spinner"></div><p style="color:var(--text-muted);font-size:11px">Attribution…</p></div></div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="mWhatif"><div class="modal"><button class="btn btn-outline btn-xs" style="position:absolute;top:10px;right:10px" onclick="cm('mWhatif')">✕</button><h3>🔮 Simulation</h3><div id="mwC"></div></div></div>
+  <div class="modal-overlay" id="mEdit"><div class="modal"><button class="btn btn-outline btn-xs" style="position:absolute;top:10px;right:10px" onclick="cm('mEdit')">✕</button><h3>✏️ Modifier candidat</h3><div id="meC"></div></div></div>
+  <div class="modal-overlay" id="mPV"><div class="modal" style="max-width:480px"><button class="btn btn-outline btn-xs" style="position:absolute;top:10px;right:10px" onclick="cm('mPV')">✕</button><h3>📄 PV</h3><div id="mpC"></div></div></div>
+  <div class="modal-overlay" id="mForce"><div class="modal"><button class="btn btn-outline btn-xs" style="position:absolute;top:10px;right:10px" onclick="cm('mForce')">✕</button><h3>⚡ Forcer une affectation</h3><div id="mfC"></div></div></div>
+
+  <div class="tabs-container" id="tabsCont">
+    <nav class="tabs-nav" id="tabsNav">
+      <button class="tab-btn" data-tab="tDio">🎨 Diocèses</button>
+      <button class="tab-btn active" data-tab="t0">⚙️ Postes</button>
+      <button class="tab-btn" data-tab="t5">👥 Candidats</button>
+      <button class="tab-btn" data-tab="tF">⚡ Forçages</button>
+      <button class="tab-btn" data-tab="t8">🧭 Pilotage</button>
+      <button class="tab-btn" data-tab="t1">📋 Par candidat</button>
+      <button class="tab-btn" data-tab="t2">🏫 Par poste</button>
+      <button class="tab-btn" data-tab="t3">🔍 Détail</button>
+      <button class="tab-btn" data-tab="t4">📊 Stats</button>
+      <button class="tab-btn" data-tab="t6" id="tabDiff" style="display:none">🔄 Diff</button>
+      <button class="tab-btn" data-tab="t7" id="tabDomino" style="display:none">🎯 Dominos</button>
+    </nav>
+    <div class="tab-content" id="tDio"></div>
+    <div class="tab-content active" id="t0"></div>
+    <div class="tab-content" id="t5"></div>
+    <div class="tab-content" id="tF"></div>
+    <div class="tab-content" id="t8"></div>
+    <div class="tab-content" id="t1"></div>
+    <div class="tab-content" id="t2"></div>
+    <div class="tab-content" id="t3"></div>
+    <div class="tab-content" id="t4"></div>
+    <div class="tab-content" id="t6"></div>
+    <div class="tab-content" id="t7"></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="btn btn-outline" id="btnLoadJSON">📂 Charger sauvegarde</button>
+    <input type="file" id="fiJSON" accept=".json" style="display:none">
+    <button class="btn btn-outline" id="btnSaveJSON" style="display:none">💾 Exporter (.json)</button>
+  </div>
+  <div class="export-bar" id="expBar">
+    <button class="btn btn-outline" id="btnPrint">🖨️ Imprimer</button>
+    <button class="btn btn-purple" id="btnPVAll" style="display:none">📄 Tous PV</button>
+    <button class="btn btn-accent" id="btnExp">📥 Excel</button>
+    <button class="btn btn-orange" id="btnNext" style="display:none">➡️ Tour suivant</button>
+  </div>
+</main>
+</div>
+<script>
+/* ============================================================
+   MOUVEMENT EMPLOI v6 — COMPLETE APPLICATION
+   Features: dioceses+colors, autocomplete, forcing, couples,
+   multi-tour, refusal/blocking, domino, undo, save/restore
+   ============================================================ */
+
+const PRI=['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','D1','D2','D3','E1','E2'];
+const pi=p=>{const i=PRI.indexOf(p);return i<0?999:i};
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const now=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmtS=b=>b<1024?b+' o':b<1048576?(b/1024).toFixed(1)+' Ko':(b/1048576).toFixed(1)+' Mo';
+function cleanupTransientUi(){
+  document.removeEventListener('click',closeAllAC);
+  document.querySelectorAll('.ac-list.open').forEach(l=>l.classList.remove('open'));
+}
+const cm=id=>{$(id).classList.remove('visible');cleanupTransientUi()};
+
+// ==================== STATE ====================
+let raw=[];           // candidates [{id,nom,prenom,priorite,anciennete,voeux:[]}]
+let postes={};        // poste registry: {name:{diocese,status,code,name}}
+let allP=new Set();   // all poste names
+let exclP=new Set(),exclC=new Set();
+let couples=[];       // [{a,b}]
+let dioceses=[];      // [{name,colorPV,colorPSV}]
+let forcedPairs=[];   // [{candId,poste,candName}] — forced by CIDE
+let blockedPairs=[];  // [{candId,poste,candName}]
+let mLog=[],res=null,prevRes=null,hasRun=false;
+let tour=1,lockC=new Set(),lockP=new Set();
+let anom=[],undoSt=[];
+
+function serializeResultState(r){
+  if(!r)return null;
+  return {
+    attributions:r.attributions||[],
+    takenPosts:Object.fromEntries(Object.entries(r.takenPosts||{}).map(([k,v])=>[k,typeof v==='object'?v?.id:v])),
+    allPostes:r.allPostes||[]
+  };
+}
+function hydrateResultState(r){
+  if(!r)return null;
+  const takenPosts={};
+  Object.entries(r.takenPosts||{}).forEach(([k,id])=>{
+    const c=raw.find(x=>x.id===id);
+    if(c)takenPosts[k]=c;
+  });
+  const out={attributions:r.attributions||[],takenPosts,allPostes:r.allPostes||[]};
+  out.attributions.forEach(a=>{
+    if(a.posteAttribue&&!a.posteLabel){
+      const pr=getPartner(a.posteAttribue);
+      a.posteLabel=pr?a.posteAttribue+' + '+pr:a.posteAttribue;
+    }
+  });
+  return out;
+}
+function buildStateSnapshot(){
+  return {
+    version:6,
+    savedAt:new Date().toISOString(),
+    raw,postes,allP:[...allP],exclP:[...exclP],exclC:[...exclC],
+    couples,dioceses,forcedPairs,blockedPairs,mLog,tour,
+    lockC:[...lockC],lockP:[...lockP],hasRun,
+    res:serializeResultState(res),
+    prevRes:serializeResultState(prevRes)
+  };
+}
+function restoreStateSnapshot(d){
+  raw=d.raw||[];postes=d.postes||{};allP=new Set(d.allP||[]);exclP=new Set(d.exclP||[]);exclC=new Set(d.exclC||[]);
+  couples=d.couples||[];dioceses=d.dioceses||[];forcedPairs=d.forcedPairs||[];blockedPairs=d.blockedPairs||[];mLog=d.mLog||[];
+  tour=d.tour||1;lockC=new Set(d.lockC||[]);lockP=new Set(d.lockP||[]);hasRun=!!d.hasRun;
+  res=hydrateResultState(d.res);prevRes=hydrateResultState(d.prevRes);
+  $('tourBadge').textContent='Tour '+tour;$('tourInfo').textContent='T'+tour;
+}
+function getPilotMetrics(){
+  const activeCandidates=raw.filter(c=>!exclC.has(c.id));
+  const availablePostes=[...allP].filter(p=>!exclP.has(p)&&!lockP.has(p));
+  const missingDiocese=[...allP].filter(p=>!getDiocese(p));
+  const missingCodes=[...allP].filter(p=>!getCode(p));
+  const invalidPriority=activeCandidates.filter(c=>pi(c.priorite)===999);
+  const noWish=activeCandidates.filter(c=>!c.voeux.length);
+  const shortWish=activeCandidates.filter(c=>c.voeux.length>0&&c.voeux.length<3);
+  const exhausted=activeCandidates.filter(c=>c.voeux.length&&c.voeux.every(v=>exclP.has(v)||isBlocked(c.id,v)));
+  const demandMap={};
+  activeCandidates.forEach(c=>c.voeux.forEach((v,i)=>{
+    if(!demandMap[v])demandMap[v]={count:0,v1:0};
+    demandMap[v].count++;
+    if(i===0)demandMap[v].v1++;
+  }));
+  const duplicateCodes=Object.entries([...allP].reduce((acc,p)=>{
+    const code=getCode(p);
+    if(!code)return acc;
+    if(!acc[code])acc[code]=[];
+    acc[code].push(p);
+    return acc;
+  },{})).filter(([,posts])=>posts.length>1).map(([code,posts])=>({code,posts}));
+  const pressure=Object.entries(demandMap).map(([poste,info])=>({
+    poste,...info,diocese:getDiocese(poste),status:getStatus(poste),excluded:exclP.has(poste)
+  })).sort((a,b)=>b.count-a.count||b.v1-a.v1||a.poste.localeCompare(b.poste)).slice(0,8);
+  return {
+    activeCandidates,availablePostes,missingDiocese,missingCodes,
+    invalidPriority,noWish,shortWish,exhausted,duplicateCodes,pressure,
+    readinessScore:[invalidPriority.length===0,noWish.length===0,missingDiocese.length===0,duplicateCodes.length===0].filter(Boolean).length
+  };
+}
+function refreshUiFromState(){
+  const hasData=!!(raw.length||allP.size);
+  detect();updInfo();
+  $('actBar').classList.toggle('visible',hasData);
+  $('tabsCont').classList.toggle('visible',hasData);
+  $('btnSaveJSON').style.display=hasData?'':'none';
+  if(!hasData){
+    $('expBar').classList.remove('visible');
+    $('btnNext').style.display='none';
+    $('btnPVAll').style.display='none';
+    $('tabDiff').style.display='none';
+    $('tabDomino').style.display='none';
+    return;
+  }
+  if(hasRun&&res){
+    $('expBar').classList.add('visible');
+    $('btnNext').style.display='inline-flex';
+    $('btnPVAll').style.display='inline-flex';
+    renderAll();
+    if(prevRes){$('tabDiff').style.display='';rDiff()}else $('tabDiff').style.display='none';
+    detectDominos();
+  }else{
+    $('expBar').classList.remove('visible');
+    $('btnNext').style.display='none';
+    $('btnPVAll').style.display='none';
+    $('tabDiff').style.display='none';
+    $('tabDomino').style.display='none';
+    renderManagement();
+    ['t1','t2','t3','t4','t6','t7'].forEach(t=>$(t).innerHTML=`<p style="color:var(--text-dim);padding:20px;text-align:center">Lancez le Tour ${tour}.</p>`);
+  }
+}
+
+// Diocese helpers
+function getDiocese(posteName){return postes[posteName]?.diocese||''}
+function getStatus(posteName){return postes[posteName]?.status||'PV'}
+function getCode(posteName){return postes[posteName]?.code||''}
+function getDioceseColors(dName){return dioceses.find(d=>d.name===dName)||{colorPV:'#3B82F6',colorPSV:'#F97316'}}
+function getPosteColor(posteName){
+  const d=getDiocese(posteName);if(!d)return null;
+  const st=getStatus(posteName);const dc=getDioceseColors(d);
+  return st==='PSV'?dc.colorPSV:dc.colorPV;
+}
+
+// Couple helpers
+function getPartner(poste){for(const c of couples){if(c.a===poste)return c.b;if(c.b===poste)return c.a}return null}
+function isInCouple(p){return couples.some(c=>c.a===p||c.b===p)}
+function coupleAvailable(poste,taken,avail){
+  const p=getPartner(poste);
+  if(!p)return avail.has(poste)&&!taken[poste];
+  return avail.has(poste)&&!taken[poste]&&avail.has(p)&&!taken[p];
+}
+function isBlocked(candId,poste){return blockedPairs.some(bp=>bp.candId===candId&&(bp.poste===poste||(getPartner(bp.poste)&&getPartner(bp.poste)===poste)))}
+
+// ==================== UNDO ====================
+function save(){
+  undoSt.push(JSON.stringify(buildStateSnapshot()));
+  if(undoSt.length>30)undoSt.shift();$('undoBtn').style.display='';
+}
+function undo(){
+  if(!undoSt.length)return;const s=JSON.parse(undoSt.pop());
+  restoreStateSnapshot(s);
+  if(!undoSt.length)$('undoBtn').style.display='none';
+  mLog.push({t:'rs',l:'Annulation',time:now()});refreshUiFromState();
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.visible').forEach(m=>cm(m.id))}});
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)cm(m.id)}));
+
+// ==================== FILE IMPORT ====================
+$('btnC1').addEventListener('click',e=>{e.stopPropagation();$('fi1').click()});
+$('btnChg').addEventListener('click',e=>{e.stopPropagation();$('fi1').click()});
+$('uz1').addEventListener('click',e=>{if(!e.target.closest('.btn'))$('fi1').click()});
+$('fi1').addEventListener('change',e=>{if(e.target.files.length)loadFile(e.target.files[0])});
+
+function loadFile(file){
+  $('fLabel').textContent=file.name+' · '+fmtS(file.size);$('fileInfo').classList.add('visible');
+  const reader=new FileReader();reader.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'array'});
+    // Detect format: candidatures or postes list
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const json=XLSX.utils.sheet_to_json(ws,{header:1});
+    const headers=(json[0]||[]).map(h=>String(h||'').toLowerCase().trim());
+
+    // Reset state
+    raw=[];postes={};allP=new Set();exclP=new Set();exclC=new Set();couples=[];dioceses=[];
+    blockedPairs=[];forcedPairs=[];mLog=[];res=null;prevRes=null;hasRun=false;tour=1;
+    lockC=new Set();lockP=new Set();anom=[];undoSt=[];
+    $('undoBtn').style.display='none';$('tourBadge').textContent='Tour 1';$('tourInfo').textContent='T1';
+    $('btnNext').style.display='none';$('tabDiff').style.display='none';$('tabDomino').style.display='none';$('btnPVAll').style.display='none';
+
+    // Detect if this is a postes file (has diocese/statut columns but no voeux)
+    const isPostesFile=headers.some(h=>h.includes('dioc'))&&!headers.some(h=>h.includes('vœu')||h.includes('voeu'));
+
+    if(isPostesFile){
+      // Postes file: Poste, Diocèse, Statut, Code
+      for(let i=1;i<json.length;i++){
+        const r=json[i];if(!r||!r[0])continue;
+        const name=String(r[0]).trim();
+        const diocese=String(r[1]||'').trim();
+        const status=String(r[2]||'PV').trim().toUpperCase();
+        const code=String(r[3]||'').trim();
+        postes[name]={name,diocese,status:status==='PSV'?'PSV':'PV',code};
+        allP.add(name);
+        // Auto-create diocese if not exists
+        if(diocese&&!dioceses.find(d=>d.name===diocese)){
+          dioceses.push({name:diocese,colorPV:'#3B82F6',colorPSV:'#F97316'});
+        }
+      }
+      mLog.push({t:'ad',l:`Fichier postes: ${allP.size} postes importés`,time:now()});
+    }else{
+      // Candidatures file
+      for(let i=1;i<json.length;i++){
+        const r=json[i];if(!r||!r[0])continue;
+        const voeux=[];
+        for(let v=4;v<=11;v++){
+          const val=r[v];
+          if(val&&val!=='/'&&String(val).trim()!==''){
+            const pName=String(val).trim();
+            voeux.push(pName);
+            allP.add(pName);
+            // Register poste if not yet known
+            if(!postes[pName])postes[pName]={name:pName,diocese:'',status:'PV',code:''};
+          }
+        }
+        raw.push({id:i,nom:String(r[0]||'').trim(),prenom:String(r[1]||'').trim(),
+          priorite:String(r[2]||'').trim().toUpperCase(),anciennete:parseFloat(r[3])||0,voeux});
+      }
+      // Check if there's a second sheet with postes info
+      if(wb.SheetNames.length>1){
+        const ws2=wb.Sheets[wb.SheetNames[1]];
+        const j2=XLSX.utils.sheet_to_json(ws2,{header:1});
+        for(let i=1;i<j2.length;i++){
+          const r=j2[i];if(!r||!r[0])continue;
+          const name=String(r[0]).trim();
+          const diocese=String(r[1]||'').trim();
+          const status=String(r[2]||'PV').trim().toUpperCase();
+          const code=String(r[3]||'').trim();
+          if(postes[name]){postes[name].diocese=diocese;postes[name].status=status==='PSV'?'PSV':'PV';postes[name].code=code}
+          else{postes[name]={name,diocese,status:status==='PSV'?'PSV':'PV',code};allP.add(name)}
+          if(diocese&&!dioceses.find(d=>d.name===diocese))dioceses.push({name:diocese,colorPV:'#3B82F6',colorPSV:'#F97316'});
+        }
+      }
+    }
+
+    detect();updInfo();
+    $('actBar').classList.add('visible');$('tabsCont').classList.add('visible');$('btnSaveJSON').style.display='';$('restoreBanner').style.display='none';
+    stab('t0');document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='t0'));
+    renderManagement();
+  };reader.readAsArrayBuffer(file);
+}
+
+function detect(){
+  anom=[];const seen=new Map();
+  raw.forEach((c,i)=>{
+    if(pi(c.priorite)===999)anom.push(`<b>${esc(c.nom)} ${esc(c.prenom)}</b> — priorité "${esc(c.priorite)}" inconnue`);
+    const k=c.nom.toLowerCase()+'|'+c.prenom.toLowerCase();
+    if(seen.has(k))anom.push(`<b>${esc(c.nom)} ${esc(c.prenom)}</b> — doublon`);else seen.set(k,i);
+    const vs=new Set();c.voeux.forEach(v=>{if(vs.has(v))anom.push(`<b>${esc(c.nom)} ${esc(c.prenom)}</b> — vœu double "${esc(v)}"`);vs.add(v)});
+    if(!c.voeux.length)anom.push(`<b>${esc(c.nom)} ${esc(c.prenom)}</b> — aucun vœu`);
+  });
+  if(anom.length){$('anomBox').classList.add('visible');$('anomList').innerHTML=anom.map(a=>`<li>${a}</li>`).join('')}
+  else $('anomBox').classList.remove('visible');
+}
+
+function updInfo(){
+  const pilot=getPilotMetrics();
+  $('cntCand').textContent=raw.filter(c=>!exclC.has(c.id)&&!lockC.has(c.id)).length;
+  $('cntPoste').textContent=[...allP].filter(p=>!exclP.has(p)&&!lockP.has(p)).length;
+  const infoParts=[];
+  if(exclP.size)infoParts.push(exclP.size+' retiré(s)');
+  if(forcedPairs.length)infoParts.push(forcedPairs.length+' forçage(s)');
+  if(raw.length||allP.size)infoParts.push((pilot.readinessScore===4?'Prêt':'À vérifier')+' · '+(anom.length+pilot.missingDiocese.length+pilot.duplicateCodes.length)+' point(s)');
+  $('exclInfo').textContent=infoParts.join(' · ');
+}
+
+// ==================== TABS ====================
+$('tabsNav').addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(!b)return;stab(b.dataset.tab);document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active',x===b))});
+function stab(id){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));$(id).classList.add('active')}
+
+// ==================== RENDER ALL MANAGEMENT TABS ====================
+function renderManagement(){rDioceses();rGest();rCand();rForces();rPilot()}
+
+// ==================== DIOCESE MANAGEMENT ====================
+function rDioceses(){
+  let h=`<div class="alert-box info"><b>Diocèses</b> — Définissez les diocèses et attribuez 2 couleurs : une pour les postes Vacants (V) et une pour les PSV.</div>`;
+  h+=`<div class="gsec"><h3>🎨 Diocèses (${dioceses.length})</h3>`;
+  if(dioceses.length){
+    dioceses.forEach((d,i)=>{
+      h+=`<div class="diocese-row">
+        <div class="d-swatch" style="background:${d.colorPV}"></div>
+        <div class="d-swatch" style="background:${d.colorPSV}"></div>
+        <b>${esc(d.name)}</b>
+        <span style="color:var(--text-dim);font-size:9px">PV: ${d.colorPV} · PSV: ${d.colorPSV}</span>
+        <span style="color:var(--text-dim);font-size:9px;margin-left:4px">(${[...allP].filter(p=>getDiocese(p)===d.name).length} postes)</span>
+        <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="editDiocese(${i})">✏️</button>
+        <button class="btn btn-red btn-xs" onclick="save();dioceses.splice(${i},1);rDioceses()">✕</button>
+      </div>`;
+    });
+  }else h+=`<p style="color:var(--text-dim);font-size:10px">Aucun diocèse défini. Ajoutez-en ci-dessous.</p>`;
+  h+=`</div>`;
+  h+=`<div class="gsec"><h3>➕ Ajouter un diocèse</h3><div class="add-row">
+    <input type="text" id="newDioName" placeholder="Nom du diocèse">
+    <label style="font-size:9px;color:var(--text-dim)">Couleur PV</label><input type="color" id="newDioColorPV" value="#3B82F6">
+    <label style="font-size:9px;color:var(--text-dim)">Couleur PSV</label><input type="color" id="newDioColorPSV" value="#F97316">
+    <button class="btn btn-accent btn-xs" onclick="addDiocese()">Ajouter</button>
+  </div></div>`;
+  $('tDio').innerHTML=h;
+}
+
+function addDiocese(){
+  const name=$('newDioName').value.trim();if(!name)return;
+  if(dioceses.find(d=>d.name===name)){alert('Diocèse déjà existant');return}
+  save();dioceses.push({name,colorPV:$('newDioColorPV').value,colorPSV:$('newDioColorPSV').value});
+  mLog.push({t:'ad',l:'Diocèse: '+name,time:now()});$('newDioName').value='';rDioceses();rGest();autoSave();
+}
+
+function editDiocese(i){
+  const d=dioceses[i];if(!d)return;
+  const name=prompt('Nom:',d.name);if(name===null)return;
+  const cv=prompt('Couleur PV (hex):',d.colorPV);if(cv===null)return;
+  const cp=prompt('Couleur PSV (hex):',d.colorPSV);if(cp===null)return;
+  save();d.name=name.trim()||d.name;d.colorPV=cv||d.colorPV;d.colorPSV=cp||d.colorPSV;
+  rDioceses();rGest();autoSave();
+}
+
+// ==================== POSTE MANAGEMENT ====================
+function rGest(){
+  const sorted=[...allP].sort();
+  let h=`<div class="alert-box info"><b>Postes</b> — Gérez les postes, statut V/PSV, diocèse, code rectorat. Simulez (🔮), couplez (🔗).</div>`;
+  if(exclP.size)h+=`<div class="alert-box warning">⚠️ ${exclP.size} poste(s) retiré(s)</div>`;
+
+  // Locked postes with refusal
+  if(lockP.size){
+    h+=`<div class="gsec"><h3>🔒 Verrouillés (${lockP.size})</h3>`;
+    [...lockP].sort().forEach(p=>{
+      const holder=raw.find(c=>lockC.has(c.id)&&c._lockedPoste===p);
+      const partner=getPartner(p);if(partner&&p>partner)return;
+      const label=partner?esc(p)+' + '+esc(partner):esc(p);
+      h+=`<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-surface);border:1px solid var(--green-border);border-left:3px solid var(--green);border-radius:var(--radius-sm);margin-bottom:3px;font-size:10px">
+        🔒 <b>${label}</b>${holder?' → '+esc(holder.nom)+' '+esc(holder.prenom):''}
+        <button class="btn btn-red btn-xs" style="margin-left:auto" onclick="refusePoste('${esc(p).replace(/'/g,"\\'")}')">❌ Remettre</button>
+      </div>`;
+    });h+=`</div>`;
+  }
+
+  // Blocked pairs
+  if(blockedPairs.length){
+    h+=`<div class="gsec"><h3>🚫 Refus (${blockedPairs.length})</h3>`;
+    blockedPairs.forEach((bp,i)=>{
+      const c=raw.find(x=>x.id===bp.candId);
+      h+=`<div style="display:flex;align-items:center;gap:6px;padding:3px 8px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-sm);margin-bottom:3px;font-size:9px">
+        🚫 <b>${c?esc(c.nom)+' '+esc(c.prenom):esc(bp.candName)}</b> ✕ ${esc(bp.poste)}
+        <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="save();blockedPairs.splice(${i},1);rGest();autoSave()">Lever</button>
+      </div>`;
+    });h+=`</div>`;
+  }
+
+  // Couples
+  if(couples.length){
+    h+=`<div class="gsec"><h3>🔗 Couples (${couples.length})</h3>`;
+    couples.forEach((g,i)=>{h+=`<div class="coupled-group">🔗 <b>${esc(g.a)}</b> ↔ <b>${esc(g.b)}</b> <button class="btn btn-outline btn-xs" style="margin-left:auto" onclick="save();couples.splice(${i},1);rGest()">Découpler</button></div>`});
+    h+=`</div>`;
+  }
+
+  // All postes — with toggle grid/list
+  h+=`<div class="gsec"><h3 style="display:flex;align-items:center;justify-content:space-between">
+    <span>📍 Postes (${sorted.length}, ${sorted.filter(p=>!exclP.has(p)&&!lockP.has(p)).length} dispo)</span>
+    <span><button class="btn btn-outline btn-xs" onclick="togglePosteView()" id="pvToggle">📋 Vue liste</button></span>
+  </h3>`;
+  h+=`<div class="search-bar"><input class="sinput" id="ps" placeholder="Filtrer postes…" oninput="fp()"></div>`;
+
+  // GRID VIEW
+  h+=`<div id="pgGrid" class="poste-grid">`;
+  sorted.forEach(p=>{
+    const ex=exclP.has(p),lo=lockP.has(p),cp=isInCouple(p);
+    const color=getPosteColor(p);const st=getStatus(p);const dio=getDiocese(p);const code=getCode(p);
+    if(lo){h+=`<div class="pchip" style="opacity:.3;cursor:default" data-n="${esc(p)}">🔒 ${esc(p)}</div>`}
+    else{
+      h+=`<div class="pchip ${ex?'excluded':''} ${cp?'coupled':''}" data-p="${esc(p)}" data-n="${esc(p)}" ${color?'style="border-left:3px solid '+color+'"':''}>`;
+      if(color)h+=`<span class="diocese-dot" style="background:${color}"></span>`;
+      h+=`<span>${esc(p)}</span>`;
+      if(st==='PSV')h+=`<span class="psv-tag" style="background:${color||'var(--orange)'};color:#fff">PSV</span>`;
+      if(code)h+=`<span style="font-size:7px;color:var(--text-dim)">${esc(code)}</span>`;
+      if(cp)h+=`<span style="color:var(--purple);font-size:8px">🔗</span>`;
+      if(!ex)h+=`<span class="chipx" title="Simuler" onclick="event.stopPropagation();whatif('${esc(p).replace(/'/g,"\\'")}')">🔮</span>`;
+      h+=`<span class="chipx">${ex?'✓':'✕'}</span></div>`;
+    }
+  });
+  h+=`</div>`;
+
+  // LIST VIEW (hidden by default)
+  h+=`<div id="pgList" style="display:none"><div class="table-wrap"><div class="table-scroll"><table id="pgTable"><thead><tr><th></th><th>Poste</th><th>Diocèse</th><th>Statut</th><th>Code Rectorat</th><th>Couplé</th><th>État</th><th>Actions</th></tr></thead><tbody>`;
+  sorted.forEach(p=>{
+    const ex=exclP.has(p),lo=lockP.has(p),cp=isInCouple(p);
+    const color=getPosteColor(p);const st=getStatus(p);const dio=getDiocese(p);const code=getCode(p);const partner=getPartner(p);
+    const etat=lo?'🔒 Verrouillé':ex?'❌ Retiré':'✅ Disponible';
+    const bg=lo?'rgba(34,197,94,.04)':ex?'rgba(239,68,68,.04)':'';
+    h+=`<tr style="${bg?'background:'+bg:''}" data-n="${esc(p).toLowerCase()}">
+      <td>${color?'<span class="diocese-dot" style="background:'+color+'"></span>':''}</td>
+      <td><b>${esc(p)}</b></td>
+      <td style="font-size:9px">${esc(dio)}</td>
+      <td>${st==='PSV'?'<span class="badge badge-yellow">PSV</span>':'<span class="badge badge-green">PV</span>'}</td>
+      <td style="font-size:9px">${esc(code)}</td>
+      <td style="font-size:9px">${cp?'🔗 '+esc(partner):''}</td>
+      <td style="font-size:9px">${etat}</td>
+      <td>`;
+    if(!lo){
+      if(!ex)h+=`<button class="btn btn-outline btn-xs" onclick="whatif('${esc(p).replace(/'/g,"\\'")}')">🔮</button> `;
+      h+=`<button class="btn ${ex?'btn-green':'btn-red'} btn-xs" onclick="save();togP('${esc(p).replace(/'/g,"\\'")}')">`;
+      h+=ex?'✓ Réintégrer':'✕ Retirer';
+      h+=`</button>`;
+    }
+    h+=`</td></tr>`;
+  });
+  h+=`</tbody></table></div></div></div>`;
+
+  h+=`</div>`;
+
+  // Add / Edit / Couple
+  h+=`<div class="gsec"><h3>➕ Ajouter / Modifier / 🔗 Coupler</h3>`;
+  h+=`<div class="add-row">
+    <input type="text" id="npName" placeholder="Nom du poste" style="width:140px">
+    <select id="npDio"><option value="">Diocèse…</option>${dioceses.map(d=>`<option>${esc(d.name)}</option>`).join('')}</select>
+    <select id="npSt"><option value="PV">PV</option><option value="PSV">PSV</option></select>
+    <input type="text" id="npCode" placeholder="Code rectorat" style="width:100px">
+    <button class="btn btn-accent btn-xs" onclick="addOrUpdatePoste()">Ajouter/MAJ</button>
+  </div>`;
+  h+=`<div class="add-row" style="margin-top:4px">
+    <input type="text" id="lp1" placeholder="Poste A" style="width:140px"><input type="text" id="lp2" placeholder="Poste B" style="width:140px">
+    <button class="btn btn-purple btn-xs" onclick="linkP()">🔗 Coupler</button>
+    <button class="btn btn-outline btn-xs" onclick="save();exclP.clear();updInfo();rGest()">Restaurer tous</button>
+  </div></div>`;
+
+  // History
+  if(mLog.length){
+    h+=`<div class="gsec"><h3>📝 Historique</h3>`;
+    [...mLog].reverse().slice(0,12).forEach(m=>{
+      const ic=m.t==='rm'?'✕':m.t==='rs'?'✓':'+',cl=m.t==='rm'?'rm':m.t==='rs'?'rs':'ad';
+      h+=`<div class="modif-entry"><span class="mi ${cl}">${ic}</span>${esc(m.l)}<span class="mt">${m.time}</span></div>`;
+    });h+=`</div>`;
+  }
+  if(hasRun)h+=`<div style="text-align:center;margin-top:10px"><button class="btn btn-green" onclick="runAttr()">🔄 Relancer</button></div>`;
+  $('t0').innerHTML=h;
+  // Re-apply view mode after re-render
+  if(posteViewMode==='list'){
+    const grid=$('pgGrid'),list=$('pgList'),btn=$('pvToggle');
+    if(grid)grid.style.display='none';if(list)list.style.display='block';if(btn)btn.textContent='📊 Vue pastilles';
+  }
+  document.querySelectorAll('#t0 #pgGrid .pchip[data-p]').forEach(c=>{
+    c.addEventListener('click',e=>{if(e.target.closest('.chipx')&&e.target.textContent==='🔮')return;save();togP(c.dataset.p)});
+  });
+}
+
+function fp(){const v=$('ps').value.toLowerCase();
+  document.querySelectorAll('#pgGrid .pchip').forEach(c=>{c.style.display=(c.dataset.n||'').toLowerCase().includes(v)?'':'none'});
+  document.querySelectorAll('#pgTable tbody tr').forEach(r=>{r.style.display=(r.dataset.n||'').includes(v)?'':'none'});
+}
+
+let posteViewMode='grid';
+function togglePosteView(){
+  posteViewMode=posteViewMode==='grid'?'list':'grid';
+  const grid=$('pgGrid'),list=$('pgList'),btn=$('pvToggle');
+  if(posteViewMode==='list'){grid.style.display='none';list.style.display='block';btn.textContent='📊 Vue pastilles'}
+  else{grid.style.display='flex';list.style.display='none';btn.textContent='📋 Vue liste'}
+}
+
+function togP(p){
+  if(exclP.has(p)){exclP.delete(p);const pr=getPartner(p);if(pr)exclP.delete(pr);mLog.push({t:'rs',l:'Réintégré: '+p,time:now()})}
+  else{exclP.add(p);const pr=getPartner(p);if(pr)exclP.add(pr);mLog.push({t:'rm',l:'Retiré: '+p,time:now()})}
+  updInfo();rGest();autoSave();
+}
+
+function addOrUpdatePoste(){
+  const name=$('npName').value.trim();if(!name)return;save();
+  const dio=$('npDio').value;const st=$('npSt').value;const code=$('npCode').value.trim();
+  postes[name]={name,diocese:dio,status:st,code};allP.add(name);
+  if(dio&&!dioceses.find(d=>d.name===dio))dioceses.push({name:dio,colorPV:'#3B82F6',colorPSV:'#F97316'});
+  mLog.push({t:'ad',l:'Poste: '+name,time:now()});$('npName').value='';$('npCode').value='';
+  updInfo();rGest();rDioceses();autoSave();
+}
+
+function linkP(){
+  const a=$('lp1').value.trim(),b=$('lp2').value.trim();
+  if(!a||!b||a===b){alert('2 postes différents');return}
+  if(!allP.has(a)||!allP.has(b)){alert('Postes doivent exister');return}
+  if(isInCouple(a)||isInCouple(b)){alert('Déjà couplé');return}
+  save();couples.push({a,b});mLog.push({t:'ad',l:'Couplés: '+a+' ↔ '+b,time:now()});$('lp1').value='';$('lp2').value='';rGest();autoSave();
+}
+
+// What-if
+function whatif(poste){
+  const w=runSim(false),tE=new Set(exclP);tE.add(poste);const pr=getPartner(poste);if(pr)tE.add(pr);
+  const wo=runSim(false,tE);const ch=[];
+  w.attributions.forEach(a=>{const b=wo.attributions.find(x=>x.id===a.id);if(b&&a.posteAttribue!==b.posteAttribue)ch.push({nom:a.nom,prenom:a.prenom,av:a.posteAttribue,ap:b.posteAttribue,rA:a.rangVoeu,rB:b.rangVoeu})});
+  let h=`<p style="font-size:11px;margin-bottom:8px">Retrait de <b>${esc(poste)}${pr?' + '+esc(pr):''}</b> :</p>`;
+  if(!ch.length)h+=`<div class="alert-box success">✅ Aucun impact.</div>`;
+  else{h+=`<div class="alert-box warning">${ch.length} impacté(s)</div>`;ch.forEach(c=>{const l=!c.ap;h+=`<div class="diff-item ${l?'lost':'changed'}"><b>${esc(c.nom)} ${esc(c.prenom)}</b> : ${c.av?esc(c.av):'—'}${c.rA?' (V'+c.rA+')':''} → ${c.ap?esc(c.ap):'NON PLACÉ'}${c.rB?' (V'+c.rB+')':''}</div>`})}
+  h+=`<div style="margin-top:10px;display:flex;gap:5px"><button class="btn btn-red btn-sm" onclick="save();exclP.add('${esc(poste).replace(/'/g,"\\'")}');${pr?"exclP.add('"+esc(pr).replace(/'/g,"\\'")+"');":""}mLog.push({t:'rm',l:'Retiré: ${esc(poste).replace(/'/g,"\\'")}',time:now()});cm('mWhatif');updInfo();rGest();autoSave()">Confirmer</button><button class="btn btn-outline btn-sm" onclick="cm('mWhatif')">Annuler</button></div>`;
+  $('mwC').innerHTML=h;$('mWhatif').classList.add('visible');
+}
+
+// Refuse attribution
+function refusePoste(poste){
+  const holder=raw.find(c=>lockC.has(c.id)&&c._lockedPoste===poste);
+  const partner=getPartner(poste);const label=partner?poste+' + '+partner:poste;
+  if(!confirm(`Refuser "${label}"${holder?' à '+holder.nom+' '+holder.prenom:''}?`))return;
+  save();lockP.delete(poste);if(partner)lockP.delete(partner);
+  if(holder){lockC.delete(holder.id);blockedPairs.push({candId:holder.id,poste,candName:holder.nom+' '+holder.prenom});
+    if(partner)blockedPairs.push({candId:holder.id,poste:partner,candName:holder.nom+' '+holder.prenom});
+    delete holder._lockedPoste;delete holder._lockedLabel;}
+  mLog.push({t:'rm',l:'Refus: '+label,time:now()});updInfo();rGest();rCand();autoSave();
+}
+
+// ==================== CANDIDATES ====================
+function rCand(){
+  let h=`<div class="alert-box info"><b>Candidats</b> — ✏️ modifier, retirer, ajouter. Les vœux proposent un menu déroulant avec auto-complétion.</div>`;
+  h+=`<div class="search-bar"><input class="sinput" id="cs" placeholder="Rechercher…" oninput="fc()"><span class="scount" id="cc">${raw.length}</span></div>`;
+  h+=`<div class="gsec"><h3>➕ Ajouter</h3><div class="add-row">
+    <input type="text" id="nn" placeholder="Nom"><input type="text" id="np2" placeholder="Prénom">
+    <select id="npr">${PRI.map(p=>`<option>${p}</option>`).join('')}</select>
+    <input type="number" id="na" placeholder="Anc." style="width:55px" min="0" step=".5">
+    <button class="btn btn-accent btn-xs" onclick="addCand()">+</button>
+  </div></div>`;
+  h+=`<div id="cl">`;
+  [...raw].sort((a,b)=>a.nom.localeCompare(b.nom)).forEach(c=>{
+    const ex=exclC.has(c.id),lo=lockC.has(c.id);
+    const forced=forcedPairs.find(f=>f.candId===c.id);
+    h+=`<div class="cand-row ${ex?'excluded':''}" data-n="${(c.nom+' '+c.prenom).toLowerCase()}">
+      <span style="font-weight:600;min-width:130px">${lo?'🔒 ':''}${forced?'⚡ ':''}${esc(c.nom)} ${esc(c.prenom)}</span>
+      <span style="color:var(--text-muted);flex:1">${c.priorite} · ${c.anciennete}a · ${c.voeux.length}v${forced?' · ⚡→'+esc(forced.poste):''}</span>`;
+    if(!lo){
+      if(ex)h+=`<button class="btn btn-outline btn-xs" onclick="save();togC(${c.id})">Réintégrer</button>`;
+      else{
+        h+=`<button class="btn btn-outline btn-xs" onclick="openEdit(${c.id})">✏️</button>`;
+        h+=`<button class="btn btn-cyan btn-xs" onclick="openForceModal(${c.id})">⚡</button>`;
+        h+=`<button class="btn btn-red btn-xs" onclick="save();togC(${c.id})">Retirer</button>`;
+      }
+    }else if(c._lockedPoste){
+      h+=`<span style="color:var(--green);font-size:9px">→ ${esc(c._lockedLabel||c._lockedPoste)}</span>`;
+      h+=`<button class="btn btn-red btn-xs" onclick="refusePoste('${esc(c._lockedPoste).replace(/'/g,"\\'")}')">❌</button>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`</div>`;$('t5').innerHTML=h;
+}
+function fc(){const v=$('cs').value.toLowerCase();let n=0;document.querySelectorAll('#cl .cand-row').forEach(r=>{const s=r.dataset.n.includes(v);r.style.display=s?'':'none';if(s)n++});$('cc').textContent=n}
+function togC(id){if(exclC.has(id)){exclC.delete(id)}else{exclC.add(id)}updInfo();rCand();autoSave()}
+function addCand(){
+  const nm=$('nn').value.trim(),pr=$('np2').value.trim();if(!nm||!pr)return;
+  save();const id=raw.length?Math.max(...raw.map(c=>c.id))+1:1;
+  raw.push({id,nom:nm,prenom:pr,priorite:$('npr').value,anciennete:parseFloat($('na').value)||0,voeux:[]});
+  $('nn').value='';$('np2').value='';$('na').value='';updInfo();rCand();autoSave();
+}
+
+// ==================== EDIT MODAL with AUTOCOMPLETE ====================
+function openEdit(id){
+  const c=raw.find(x=>x.id===id);if(!c)return;
+  let h=`<p style="font-size:13px;margin-bottom:10px"><b>${esc(c.nom)} ${esc(c.prenom)}</b></p>`;
+  h+=`<div class="add-row" style="margin-bottom:10px">
+    <span style="font-size:10px;color:var(--text-muted)">Priorité</span>
+    <select id="ep">${PRI.map(p=>`<option ${p===c.priorite?'selected':''}>${p}</option>`).join('')}</select>
+    <span style="font-size:10px;color:var(--text-muted)">Anc.</span>
+    <input type="number" id="ea" value="${c.anciennete}" style="width:60px" min="0" step=".5">
+  </div>`;
+  h+=`<div class="voeux-head"><h4 style="font-size:11px">Vœux</h4><span class="voeux-count" id="voeuCount">${c.voeux.length}/8</span></div><ul class="voeux-list" id="vl">`;
+  c.voeux.forEach((v,i)=>{h+=makeVoeuLi(v,i)});
+  h+=`</ul>`;
+  h+=`<div class="add-row"><div class="ac-wrap"><input type="text" id="nv" placeholder="Ajouter un vœu (tapez pour chercher)…" oninput="acFilter('nv','acNv')" onfocus="acFilter('nv','acNv')" onkeydown="if(event.key==='Enter'){event.preventDefault();addVoeuFromAC()}"><div class="ac-list" id="acNv"></div></div><button class="btn btn-accent btn-xs" onclick="addVoeuFromAC()">+</button></div>`;
+  h+=`<div style="margin-top:12px;display:flex;gap:5px"><button class="btn btn-green btn-sm" onclick="saveEdit(${id})">💾 Enregistrer</button><button class="btn btn-outline btn-sm" onclick="cm('mEdit')">Annuler</button></div>`;
+  $('meC').innerHTML=h;$('mEdit').classList.add('visible');
+  // Close AC on outside click
+  document.addEventListener('click',closeAllAC);
+}
+
+function makeVoeuLi(v,i){
+  const p=postes[v];const dio=p?.diocese||'';const code=p?.code||'';const color=getPosteColor(v);
+  return `<li>${color?'<span class="diocese-dot" style="background:'+color+'"></span>':''}<span class="vn">V${i+1}</span><span style="flex:1">${esc(v)}${code?' <span style="color:var(--text-dim);font-size:9px">['+esc(code)+']</span>':''}${dio?' <span style="color:var(--text-dim);font-size:8px">'+esc(dio)+'</span>':''}</span><span class="vd" onclick="removeVoeu(this)">✕</span><input type="hidden" value="${esc(v)}"></li>`;
+}
+function updateVoeuCount(){
+  const ul=$('vl');if(!ul)return;
+  [...ul.querySelectorAll('li')].forEach((li,i)=>{const n=li.querySelector('.vn');if(n)n.textContent='V'+(i+1)});
+  if($('voeuCount'))$('voeuCount').textContent=ul.querySelectorAll('li').length+'/8';
+}
+function removeVoeu(el){el.parentElement.remove();updateVoeuCount()}
+
+function acFilter(inputId,listId){
+  const val=$(inputId).value.toLowerCase();const list=$(listId);
+  if(!val){list.classList.remove('open');return}
+  const matches=[...allP].filter(p=>!exclP.has(p)&&(p.toLowerCase().includes(val)||(getCode(p)||'').toLowerCase().includes(val)||(getDiocese(p)||'').toLowerCase().includes(val))).slice(0,15);
+  if(!matches.length){list.classList.remove('open');return}
+  list.innerHTML=matches.map(p=>{
+    const color=getPosteColor(p);const st=getStatus(p);const code=getCode(p);const dio=getDiocese(p);
+    return `<div class="ac-item" onmousedown="acSelect('${inputId}','${listId}','${esc(p).replace(/'/g,"\\'")}')">
+      ${color?'<span class="diocese-dot" style="background:'+color+'"></span>':''}
+      <span>${esc(p)}</span>
+      ${st==='PSV'?'<span class="ac-status" style="background:'+color+';color:#fff">PSV</span>':''}
+      ${dio?'<span class="ac-diocese">'+esc(dio)+'</span>':''}
+      ${code?'<span class="ac-code">['+esc(code)+']</span>':''}
+    </div>`;
+  }).join('');
+  list.classList.add('open');
+}
+function acSelect(inputId,listId,value){$(inputId).value=value;$(listId).classList.remove('open')}
+function closeAllAC(e){document.querySelectorAll('.ac-list.open').forEach(l=>{if(!l.parentElement.contains(e.target))l.classList.remove('open')})}
+
+function addVoeuFromAC(){
+  const v=$('nv').value.trim();if(!v)return;
+  if(!allP.has(v)){alert('Choisissez un poste existant');return}
+  const ul=$('vl');
+  const current=[...ul.querySelectorAll('input[type="hidden"]')].map(inp=>inp.value);
+  if(current.includes(v)){alert('Ce vœu est déjà présent');return}
+  if(ul.children.length>=8){alert('Maximum 8 vœux');return}
+  const idx=ul.children.length;
+  const li=document.createElement('li');li.innerHTML=makeVoeuLi(v,idx).replace(/^<li>/,'').replace(/<\/li>$/,'');
+  // Wrap properly
+  const newLi=document.createElement('li');newLi.innerHTML=li.innerHTML;
+  ul.appendChild(newLi);$('nv').value='';updateVoeuCount();
+}
+
+function saveEdit(id){
+  save();const c=raw.find(x=>x.id===id);if(!c)return;
+  c.priorite=$('ep').value;c.anciennete=parseFloat($('ea').value)||0;
+  const seen=new Set(),nv=[];$('vl').querySelectorAll('li input[type="hidden"]').forEach(inp=>{const v=inp.value.trim();if(v&&!seen.has(v)&&nv.length<8){seen.add(v);nv.push(v);allP.add(v);if(!postes[v])postes[v]={name:v,diocese:'',status:'PV',code:''}}});
+  c.voeux=nv;mLog.push({t:'ad',l:'Modifié: '+c.nom,time:now()});cm('mEdit');updInfo();rCand();autoSave();
+  document.removeEventListener('click',closeAllAC);
+}
+
+// ==================== FORCING (CIDE) ====================
+function rForces(){
+  let h=`<div class="alert-box info"><b>⚡ Forçages CIDE</b> — Forcez l'affectation d'un candidat sur un poste. Le forçage est prioritaire sur l'algorithme et peut déloger un candidat déjà placé.</div>`;
+  if(forcedPairs.length){
+    h+=`<div class="gsec"><h3>⚡ Forçages actifs (${forcedPairs.length})</h3>`;
+    forcedPairs.forEach((f,i)=>{
+      const c=raw.find(x=>x.id===f.candId);const color=getPosteColor(f.poste);
+      h+=`<div class="force-item">
+        ${color?'<span class="diocese-dot" style="background:'+color+'"></span>':''}
+        <b>${c?esc(c.nom)+' '+esc(c.prenom):esc(f.candName)}</b> ⚡→ <b>${esc(f.poste)}</b>
+        ${getCode(f.poste)?'<span style="font-size:8px;color:var(--text-dim)">['+esc(getCode(f.poste))+']</span>':''}
+        <button class="btn btn-red btn-xs" style="margin-left:auto" onclick="save();forcedPairs.splice(${i},1);updInfo();rForces();rCand();autoSave()">Retirer</button>
+      </div>`;
+    });
+    h+=`</div>`;
+  }else{
+    h+=`<p style="color:var(--text-dim);font-size:10px;padding:16px;text-align:center">Aucun forçage actif. Utilisez le bouton ⚡ dans l'onglet Candidats ou le formulaire ci-dessous.</p>`;
+  }
+  h+=`<div class="gsec"><h3>➕ Nouveau forçage</h3><div class="add-row">
+    <select id="fCand" style="width:200px"><option value="">Candidat…</option>${raw.filter(c=>!exclC.has(c.id)&&!lockC.has(c.id)).sort((a,b)=>a.nom.localeCompare(b.nom)).map(c=>`<option value="${c.id}">${esc(c.nom)} ${esc(c.prenom)} (${c.priorite})</option>`).join('')}</select>
+    <div class="ac-wrap" style="max-width:250px"><input type="text" id="fPoste" placeholder="Poste (tapez pour chercher)…" oninput="acFilter('fPoste','acFP')" onfocus="acFilter('fPoste','acFP')"><div class="ac-list" id="acFP"></div></div>
+    <button class="btn btn-outline btn-xs" onclick="previewForceFromForm()">🔮 Simuler</button>
+    <button class="btn btn-cyan btn-xs" onclick="addForce()">⚡ Forcer</button>
+  </div></div>`;
+  $('tF').innerHTML=h;
+}
+
+function rPilot(){
+  if(!raw.length&&!allP.size){$('t8').innerHTML=NR;return}
+  const d=getPilotMetrics();
+  let h=`<div class="summary-box"><h3>🧭 Pilotage</h3><p>Vue de contrôle avant attribution : qualité des données, niveau de préparation et points de tension.</p></div>`;
+  h+=`<div class="control-grid">
+    <div class="control-card"><h3>Préparation</h3><p>${d.readinessScore}/4 vérifications critiques au vert.</p><div class="mini-kpis">
+      <div class="mini-kpi"><b>${d.activeCandidates.length}</b> candidats actifs</div>
+      <div class="mini-kpi"><b>${d.availablePostes.length}</b> postes disponibles</div>
+      <div class="mini-kpi"><b>${d.activeCandidates.length?((d.availablePostes.length/d.activeCandidates.length)*100).toFixed(0):0}%</b> couverture brute</div>
+    </div></div>
+    <div class="control-card"><h3>Qualité des données</h3><p>Les points rouges méritent d’être traités avant un tour officiel.</p><div class="mini-kpis">
+      <div class="mini-kpi"><b>${anom.length}</b> anomalies candidats</div>
+      <div class="mini-kpi"><b>${d.missingDiocese.length}</b> poste(s) sans diocèse</div>
+      <div class="mini-kpi"><b>${d.missingCodes.length}</b> code(s) manquant(s)</div>
+      <div class="mini-kpi"><b>${d.duplicateCodes.length}</b> code(s) doublonnés</div>
+    </div></div>
+  </div>`;
+  h+=`<div class="control-grid">
+    <div class="control-card"><h3>Checklist</h3><div class="checklist">
+      <div class="check-item ${d.invalidPriority.length?'danger':'ok'}"><span><strong>Priorités reconnues</strong><div class="check-meta">${d.invalidPriority.length?d.invalidPriority.length+' candidat(s) avec priorité inconnue':'Aucune priorité invalide'}</div></span><span>${d.invalidPriority.length?'À corriger':'OK'}</span></div>
+      <div class="check-item ${d.noWish.length?'danger':'ok'}"><span><strong>Vœux saisis</strong><div class="check-meta">${d.noWish.length?d.noWish.length+' candidat(s) sans vœu':'Tous les candidats ont au moins un vœu'}</div></span><span>${d.noWish.length?'Bloquant':'OK'}</span></div>
+      <div class="check-item ${d.missingDiocese.length?'warn':'ok'}"><span><strong>Postes qualifiés</strong><div class="check-meta">${d.missingDiocese.length?d.missingDiocese.length+' poste(s) sans diocèse':'Tous les postes ont un diocèse'}</div></span><span>${d.missingDiocese.length?'À compléter':'OK'}</span></div>
+      <div class="check-item ${d.duplicateCodes.length?'warn':'ok'}"><span><strong>Codes rectorat</strong><div class="check-meta">${d.duplicateCodes.length?d.duplicateCodes.length+' code(s) attribués à plusieurs postes':'Aucun doublon de code détecté'}</div></span><span>${d.duplicateCodes.length?'Vérifier':'OK'}</span></div>
+    </div></div>
+    <div class="control-card"><h3>Points de vigilance</h3><div class="insight-list">
+      <div class="insight-item"><b>${d.shortWish.length}</b> candidat(s) avec moins de 3 vœux.</div>
+      <div class="insight-item"><b>${d.exhausted.length}</b> candidat(s) n’ont plus d’option exploitable à cause des retraits ou refus.</div>
+      <div class="insight-item"><b>${blockedPairs.length}</b> refus enregistrés et <b>${forcedPairs.length}</b> forçage(s) actifs.</div>
+      <div class="insight-item"><b>${lockC.size}</b> candidat(s) déjà verrouillés sur les tours précédents.</div>
+    </div><div class="muted-note">Conseil : traitez d’abord les priorités inconnues, les candidats sans vœu et les postes sans diocèse.</div></div>
+  </div>`;
+  h+=`<div class="control-grid">
+    <div class="control-card"><h3>Postes les plus demandés</h3>`;
+  if(d.pressure.length){
+    h+=`<div class="pressure-list">`;
+    d.pressure.forEach(item=>{
+      h+=`<div class="pressure-item"><b>${esc(item.poste)}</b> · ${item.count} demande(s), ${item.v1} en vœu 1${item.diocese?' · '+esc(item.diocese):''}${item.status==='PSV'?' · PSV':''}${item.excluded?' · retiré':''}</div>`;
+    });
+    h+=`</div>`;
+  }else h+=`<p>Aucune demande à afficher.</p>`;
+  h+=`</div>`;
+  h+=`<div class="control-card"><h3>Exemples à traiter</h3><div class="insight-list">`;
+  const sampleIssues=[
+    ...d.invalidPriority.slice(0,2).map(c=>`Priorité inconnue : <b>${esc(c.nom)} ${esc(c.prenom)}</b> (${esc(c.priorite)})`),
+    ...d.noWish.slice(0,2).map(c=>`Sans vœu : <b>${esc(c.nom)} ${esc(c.prenom)}</b>`),
+    ...d.missingDiocese.slice(0,2).map(p=>`Sans diocèse : <b>${esc(p)}</b>`),
+    ...d.duplicateCodes.slice(0,2).map(dbl=>`Code doublonné <b>${esc(dbl.code)}</b> : ${dbl.posts.map(esc).join(', ')}`)
+  ].slice(0,6);
+  if(sampleIssues.length)sampleIssues.forEach(line=>h+=`<div class="insight-item">${line}</div>`);
+  else h+=`<div class="insight-item">Aucun point bloquant détecté.</div>`;
+  h+=`</div></div></div>`;
+  $('t8').innerHTML=h;
+}
+
+function openForceModal(candId){
+  const c=raw.find(x=>x.id===candId);if(!c)return;
+  let h=`<p style="font-size:12px;margin-bottom:10px">Forcer <b>${esc(c.nom)} ${esc(c.prenom)}</b> (${c.priorite}) sur un poste :</p>`;
+  h+=`<div class="ac-wrap" style="margin-bottom:10px"><input type="text" id="fmPoste" placeholder="Poste (tapez pour chercher)…" oninput="acFilter('fmPoste','acFM')" onfocus="acFilter('fmPoste','acFM')" style="width:100%"><div class="ac-list" id="acFM"></div></div>`;
+  h+=`<div style="display:flex;gap:5px"><button class="btn btn-outline btn-sm" onclick="previewForce(${candId},$('fmPoste').value.trim())">🔮 Simuler l'impact</button><button class="btn btn-cyan btn-sm" onclick="doForce(${candId})">⚡ Forcer</button><button class="btn btn-outline btn-sm" onclick="cm('mForce')">Annuler</button></div>`;
+  $('mfC').innerHTML=h;$('mForce').classList.add('visible');
+}
+
+function applyForceSelection(candId,poste){
+  forcedPairs=forcedPairs.filter(f=>f.candId!==candId);
+  const c=raw.find(x=>x.id===candId);
+  forcedPairs.push({candId,poste,candName:c?c.nom+' '+c.prenom:''});
+  return c;
+}
+
+function doForce(candId){
+  const poste=$('fmPoste').value.trim();if(!poste){alert('Choisissez un poste');return}
+  if(!allP.has(poste)){alert('Poste inconnu');return}
+  save();
+  const c=applyForceSelection(candId,poste);
+  mLog.push({t:'ad',l:'⚡ Forçage: '+(c?c.nom+' '+c.prenom:'')+' → '+poste,time:now()});
+  cm('mForce');updInfo();rForces();rCand();autoSave();
+}
+
+function addForce(){
+  const candId=parseInt($('fCand').value);const poste=$('fPoste').value.trim();
+  if(!candId||!poste){alert('Sélectionnez candidat et poste');return}
+  if(!allP.has(poste)){alert('Poste inconnu');return}
+  save();
+  const c=applyForceSelection(candId,poste);
+  mLog.push({t:'ad',l:'⚡ '+(c?c.nom:'')+'→'+poste,time:now()});
+  $('fPoste').value='';updInfo();rForces();rCand();autoSave();
+}
+
+function previewForceFromForm(){
+  const candId=parseInt($('fCand').value);const poste=$('fPoste').value.trim();
+  if(!candId||!poste){alert('Sélectionnez candidat et poste');return}
+  previewForce(candId,poste);
+}
+
+function previewForce(candId,poste){
+  if(!candId||!poste){alert('Sélectionnez candidat et poste');return}
+  if(!allP.has(poste)){alert('Poste inconnu');return}
+  const cand=raw.find(x=>x.id===candId);if(!cand){alert('Candidat introuvable');return}
+
+  const base=runSim(false);
+  const tempForces=forcedPairs.filter(f=>f.candId!==candId);
+  tempForces.push({candId,poste,candName:cand.nom+' '+cand.prenom});
+  const sim=runSim(false,null,tempForces);
+  const before=base.attributions.find(x=>x.id===candId);
+  const after=sim.attributions.find(x=>x.id===candId);
+  const conflictingForce=tempForces.find(f=>f.candId!==candId&&f.poste===poste);
+  const applicable=!!after&&after.posteAttribue===poste&&after.forced;
+
+  let h=`<div class="summary-box"><h3>🔮 Simulation de forçage</h3><p><b>${esc(cand.nom)} ${esc(cand.prenom)}</b> → <b>${esc(poste)}</b>${getPartner(poste)?' + '+esc(getPartner(poste)):''}</p></div>`;
+  h+=`<div class="alert-box info">Le calcul ci-dessous simule l'attribution après relance, sans modifier vos données.</div>`;
+  h+=`<div class="diff-item ${applicable?'gained':'lost'}"><b>${esc(cand.nom)} ${esc(cand.prenom)}</b> : ${before?.posteLabel?esc(before.posteLabel):'NON PLACÉ'}${before?.rangVoeu?' (V'+before.rangVoeu+')':''} → ${after?.posteLabel?esc(after.posteLabel):'NON PLACÉ'}${after?.rangVoeu?' (V'+after.rangVoeu+')':''}${after?.forced?' ⚡':''}</div>`;
+
+  if(exclP.has(poste)||lockP.has(poste)||conflictingForce||!applicable){
+    const reasons=[];
+    if(exclP.has(poste))reasons.push('poste retiré');
+    if(lockP.has(poste))reasons.push('poste verrouillé');
+    if(conflictingForce)reasons.push('déjà forcé pour '+esc(conflictingForce.candName||String(conflictingForce.candId)));
+    if(!applicable&&!reasons.length)reasons.push('forçage non appliqué par les règles actuelles');
+    h+=`<div class="alert-box warning">⚠️ Ce forçage ne pourra pas s'appliquer tel quel : ${reasons.join(' · ')}.</div>`;
+  }
+
+  const changes=[];
+  sim.attributions.forEach(a=>{
+    const b=base.attributions.find(x=>x.id===a.id);if(!b)return;
+    if(b.posteAttribue!==a.posteAttribue||!!b.forced!==!!a.forced){
+      changes.push({
+        nom:a.nom,prenom:a.prenom,
+        av:b.posteLabel||b.posteAttribue,ap:a.posteLabel||a.posteAttribue,
+        rA:b.rangVoeu,rB:a.rangVoeu,forced:a.forced,id:a.id
+      });
+    }
+  });
+  const impacted=changes.filter(c=>c.id!==candId);
+  if(!impacted.length)h+=`<div class="alert-box success">✅ Aucun autre candidat impacté.</div>`;
+  else{
+    h+=`<div class="alert-box warning">${impacted.length} autre(s) candidat(s) impacté(s).</div>`;
+    impacted.forEach(c=>{
+      const lost=!c.ap;
+      h+=`<div class="diff-item ${lost?'lost':'changed'}"><b>${esc(c.nom)} ${esc(c.prenom)}</b> : ${c.av?esc(c.av):'—'}${c.rA?' (V'+c.rA+')':''} → ${c.ap?esc(c.ap):'NON PLACÉ'}${c.rB?' (V'+c.rB+')':''}${c.forced?' ⚡':''}</div>`;
+    });
+  }
+
+  const placedBefore=base.attributions.filter(a=>a.statut==='PLACÉ').length;
+  const placedAfter=sim.attributions.filter(a=>a.statut==='PLACÉ').length;
+  h+=`<div class="summary-box"><h3>Effet global</h3><p>${placedBefore} placés avant, ${placedAfter} après. ${after?.forced?'Le candidat sera bien marqué comme forçage CIDE.':'Le candidat ne ressort pas comme affecté par forçage.'}</p></div>`;
+  h+=`<div style="display:flex;gap:5px;justify-content:flex-end"><button class="btn btn-outline btn-sm" onclick="cm('mWhatif')">Fermer</button>${applicable?`<button class="btn btn-cyan btn-sm" onclick="confirmPreviewForce(${candId},'${esc(poste).replace(/'/g,"\\'")}')">⚡ Confirmer ce forçage</button>`:''}</div>`;
+  $('mwC').innerHTML=h;$('mWhatif').classList.add('visible');
+}
+
+function confirmPreviewForce(candId,poste){
+  save();
+  const c=applyForceSelection(candId,poste);
+  mLog.push({t:'ad',l:'⚡ Forçage: '+(c?c.nom+' '+c.prenom:'')+' → '+poste,time:now()});
+  cm('mWhatif');cm('mForce');updInfo();rForces();rCand();autoSave();
+}
+
+// ==================== ATTRIBUTION (with forcing, couples, blocking) ====================
+function runSim(doSave=true,customExcl=null,customForces=forcedPairs){
+  const eP=customExcl||exclP;
+  const avail=new Set([...allP].filter(p=>!eP.has(p)&&!lockP.has(p)));
+  const cands=raw.filter(c=>!exclC.has(c.id)&&!lockC.has(c.id));
+  const sorted=[...cands].sort((a,b)=>{const d=pi(a.priorite)-pi(b.priorite);return d?d:b.anciennete-a.anciennete});
+  const taken={},attr=[];
+
+  // Phase 1: Apply forced pairs FIRST
+  const forcedCandIds=new Set();
+  customForces.forEach(f=>{
+    const c=cands.find(x=>x.id===f.candId);if(!c)return;
+    if(!avail.has(f.poste))return;// poste not available
+    // If poste already forced by someone else, skip
+    if(taken[f.poste])return;
+    taken[f.poste]=c;forcedCandIds.add(f.candId);
+    const partner=getPartner(f.poste);
+    let poLabel=f.poste;
+    if(partner&&avail.has(partner)&&!taken[partner]){taken[partner]=c;poLabel=f.poste+' + '+partner}
+    // We'll add to attr later in sorted order
+  });
+
+  // Phase 2: Normal algorithm for remaining candidates
+  sorted.forEach((c,i)=>{
+    if(forcedCandIds.has(c.id)){
+      // Already forced — find what was forced
+      const f=customForces.find(x=>x.candId===c.id);
+      const partner=getPartner(f.poste);
+      const poLabel=partner&&taken[partner]?.id===c.id?f.poste+' + '+partner:f.poste;
+      const rg=c.voeux.indexOf(f.poste)+1;
+      attr.push({...c,ordre:i+1,posteAttribue:f.poste,posteLabel:poLabel,rangVoeu:rg||null,statut:'PLACÉ',forced:true});
+      return;
+    }
+    let po=null,rg=null,poLabel=null;
+    for(let v=0;v<c.voeux.length;v++){
+      const voeu=c.voeux[v];
+      if(isBlocked(c.id,voeu))continue;
+      if(coupleAvailable(voeu,taken,avail)){
+        po=voeu;rg=v+1;taken[voeu]=c;
+        const partner=getPartner(voeu);
+        if(partner){taken[partner]=c;poLabel=voeu+' + '+partner}
+        else poLabel=voeu;
+        break;
+      }
+    }
+    attr.push({...c,ordre:i+1,posteAttribue:po,posteLabel:poLabel,rangVoeu:rg,statut:po?'PLACÉ':'NON PLACÉ',forced:false});
+  });
+
+  const r={attributions:attr,takenPosts:taken,allPostes:[...avail].sort()};
+  if(doSave){if(res)prevRes=JSON.parse(JSON.stringify(res));res=r;hasRun=true}return r;
+}
+
+$('btnRun').addEventListener('click',()=>runAttr());
+function runAttr(){
+  $('loading').classList.add('visible');$('btnRun').disabled=true;
+  setTimeout(()=>{
+    runSim(true);renderAll();detectDominos();
+    $('loading').classList.remove('visible');$('expBar').classList.add('visible');$('btnRun').disabled=false;
+    $('btnNext').style.display='inline-flex';$('btnPVAll').style.display='inline-flex';
+    if(prevRes){$('tabDiff').style.display='';rDiff()}
+    stab('t1');document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='t1'));
+  },250);
+}
+
+// ==================== MULTI-TOUR ====================
+$('btnNext').addEventListener('click',()=>{
+  if(!res||!confirm('Tour '+(tour+1)+' ?'))return;
+  res.attributions.forEach(a=>{if(a.statut==='PLACÉ'){lockC.add(a.id);const c=raw.find(x=>x.id===a.id);if(c){c._lockedPoste=a.posteAttribue;c._lockedLabel=a.posteLabel}}});
+  Object.keys(res.takenPosts).forEach(p=>lockP.add(p));
+  tour++;$('tourBadge').textContent='Tour '+tour;$('tourInfo').textContent='T'+tour;
+  prevRes=null;res=null;hasRun=false;dominoChains=[];
+  $('tabDiff').style.display='none';$('tabDomino').style.display='none';$('btnNext').style.display='none';$('btnPVAll').style.display='none';$('expBar').classList.remove('visible');
+  updInfo();renderManagement();
+  ['t1','t2','t3','t4','t6','t7'].forEach(t=>$(t).innerHTML=`<p style="color:var(--text-dim);padding:20px;text-align:center">Lancez le Tour ${tour}.</p>`);
+  stab('t0');document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='t0'));autoSave();
+});
+
+// ==================== RENDER ALL ====================
+function renderAll(){renderManagement();rT1();rT2();rT3();rT4()}
+const NR='<p style="color:var(--text-dim);padding:20px;text-align:center">Lancez l\'attribution.</p>';
+function sfilt(tId,sId){const v=$(sId).value.toLowerCase();document.querySelectorAll(`#${tId} tbody tr`).forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(v)?'':'none'})}
+
+function rT1(){
+  if(!res){$('t1').innerHTML=NR;return}const A=res.attributions;
+  let h=`<div class="search-bar"><input class="sinput" id="s1" placeholder="Rechercher…" oninput="sfilt('tb1','s1')"><span class="scount">${A.length}</span></div>`;
+  h+=`<div class="table-wrap" id="tb1C"><div class="table-scroll"><table id="tb1"><thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Prio</th><th>Anc</th><th>Diocèse</th><th>Poste attribué</th><th>Code</th><th>V</th><th>Statut</th><th></th></tr></thead><tbody>`;
+  A.forEach(a=>{
+    const bg=a.statut==='PLACÉ'?'rgba(34,197,94,.04)':'rgba(239,68,68,.04)';
+    const color=a.posteAttribue?getPosteColor(a.posteAttribue):null;
+    const dio=a.posteAttribue?getDiocese(a.posteAttribue):'';
+    const code=a.posteAttribue?getCode(a.posteAttribue):'';
+    h+=`<tr style="background:${bg}${color?';border-left:3px solid '+color:''}">
+      <td>${a.ordre}</td><td><b>${esc(a.nom)}</b></td><td>${esc(a.prenom)}</td><td>${a.priorite}</td><td>${a.anciennete}</td>
+      <td style="font-size:9px">${esc(dio)}</td>
+      <td>${a.posteLabel?esc(a.posteLabel):'—'}${a.forced?' <span class="badge badge-cyan">⚡</span>':''}</td>
+      <td style="font-size:9px">${esc(code)}</td>
+      <td>${a.rangVoeu?'V'+a.rangVoeu:'—'}</td>
+      <td><span class="badge ${a.statut==='PLACÉ'?'badge-green':'badge-red'}">${a.statut}</span></td>
+      <td><button class="btn btn-outline btn-xs" onclick="showPV(${a.id})">📄</button></td></tr>`;
+  });
+  h+='</tbody></table></div></div>';$('t1').innerHTML=h;
+}
+
+function rT2(){
+  if(!res){$('t2').innerHTML=NR;return}const{attributions:A,takenPosts:T,allPostes:P}=res;
+  let h=`<div class="search-bar"><input class="sinput" id="s2" placeholder="Rechercher…" oninput="sfilt('tb2','s2')"><span class="scount">${P.length}</span></div>`;
+  h+=`<div class="table-wrap" id="tb2C"><div class="table-scroll"><table id="tb2"><thead><tr><th>Diocèse</th><th>Poste</th><th>Statut</th><th>Code</th><th>Candidat</th><th>Prio</th><th>Anc</th><th>Vœu</th></tr></thead><tbody>`;
+  P.forEach(p=>{
+    const c=T[p];const color=getPosteColor(p);const dio=getDiocese(p);const st=getStatus(p);const code=getCode(p);
+    const partner=getPartner(p);
+    if(c){const a=A.find(x=>x.id===c.id);
+      h+=`<tr ${color?'style="border-left:3px solid '+color+'"':''}>
+        <td style="font-size:9px">${esc(dio)}</td><td><b>${esc(p)}</b>${partner?' <span class="badge badge-purple">🔗'+esc(partner)+'</span>':''}</td>
+        <td>${st==='PSV'?'<span class="badge badge-yellow">PSV</span>':'PV'}</td><td style="font-size:9px">${esc(code)}</td>
+        <td>${esc(c.nom)} ${esc(c.prenom)}${a?.forced?' ⚡':''}</td><td>${c.priorite}</td><td>${c.anciennete}</td><td>${a?'V'+a.rangVoeu:'?'}</td></tr>`}
+    else h+=`<tr style="background:rgba(234,179,8,.04)${color?';border-left:3px solid '+color:''}"><td style="font-size:9px">${esc(dio)}</td><td><b>${esc(p)}</b></td><td>${st==='PSV'?'<span class="badge badge-yellow">PSV</span>':'PV'}</td><td style="font-size:9px">${esc(code)}</td><td colspan="4" style="color:var(--yellow)">Non pourvu</td></tr>`;
+  });
+  const np=A.filter(a=>a.statut!=='PLACÉ');
+  if(np.length){h+=`<tr><td colspan="8" style="background:var(--bg-surface);font-weight:700;padding:7px">Non placés (${np.length})</td></tr>`;np.forEach(a=>h+=`<tr style="background:rgba(239,68,68,.04)"><td></td><td colspan="2"><b>${esc(a.nom)} ${esc(a.prenom)}</b></td><td>${a.priorite}</td><td>${a.anciennete}</td><td colspan="3" style="font-size:8px;color:var(--text-muted)">${a.voeux.map(esc).join(', ')}</td></tr>`)}
+  h+='</tbody></table></div></div>';$('t2').innerHTML=h;
+}
+
+function rT3(){
+  if(!res){$('t3').innerHTML=NR;return}const{attributions:A,takenPosts:T,allPostes:P}=res;
+  const allD=new Set();A.forEach(a=>a.voeux.forEach(v=>allD.add(v)));
+  const ps=[...new Set([...P,...allD])].sort();
+  let h=`<div class="search-bar"><input class="sinput" id="s3" placeholder="Filtrer…" oninput="fp3()"></div><div id="t3L">`;
+  ps.forEach(po=>{
+    const dem=A.filter(a=>a.voeux.includes(po));if(!dem.length)return;
+    dem.sort((a,b)=>{const d=pi(a.priorite)-pi(b.priorite);return d?d:b.anciennete-a.anciennete});
+    const ret=T[po],isEx=exclP.has(po),partner=getPartner(po);
+    const color=getPosteColor(po);const dio=getDiocese(po);const code=getCode(po);
+    h+=`<div class="poste-block" data-po="${po.toLowerCase()}" ${isEx?'style="opacity:.4"':''}>
+      <div class="poste-header" ${color?'style="background:'+color+'"':''}><h3>📍 ${esc(po)}${partner?' 🔗 '+esc(partner):''}${isEx?' (RETIRÉ)':''}${dio?' · '+esc(dio):''}${code?' ['+esc(code)+']':''}</h3><span class="pm">${ret?esc(ret.nom)+' '+esc(ret.prenom):'—'} · ${dem.length}c</span></div>
+      <table><thead><tr><th>Rg</th><th>Candidat</th><th>Prio</th><th>Anc</th><th>V</th><th>Statut</th><th>Détail</th></tr></thead><tbody>`;
+    dem.forEach((d,i)=>{
+      const vi=d.voeux.indexOf(po)+1,isR=ret&&d.id===ret.id,bl=isBlocked(d.id,po);
+      let st,bg,dt;
+      if(isR){st=d.forced?'⚡ FORCÉ':'ATTRIBUÉ';bg='badge-green';dt=partner?'+ '+esc(partner):'—'}
+      else if(bl){st='REFUSÉ';bg='badge-red';dt='🚫 Bloqué'}
+      else if(d.posteAttribue){st='Ailleurs';bg='badge-yellow';dt=esc(d.posteLabel||d.posteAttribue)}
+      else{st='NON PLACÉ';bg='badge-red';dt=isEx?'Retiré':'Vœux pris'}
+      h+=`<tr><td>${i+1}</td><td><b>${esc(d.nom)}</b> ${esc(d.prenom)}</td><td>${d.priorite}</td><td>${d.anciennete}</td><td>V${vi}</td><td><span class="badge ${bg}">${st}</span></td><td style="font-size:9px;color:var(--text-muted)">${dt}</td></tr>`;
+    });h+='</tbody></table></div>';
+  });h+='</div>';$('t3').innerHTML=h;
+}
+function fp3(){const v=$('s3').value.toLowerCase();document.querySelectorAll('#t3L .poste-block').forEach(b=>{b.style.display=b.dataset.po.includes(v)?'':'none'})}
+
+function rT4(){
+  if(!res){$('t4').innerHTML=NR;return}const{attributions:A,allPostes:P,takenPosts:T}=res;
+  const pl=A.filter(a=>a.statut==='PLACÉ'),np=A.filter(a=>a.statut!=='PLACÉ'),pp=Object.keys(T).length;
+  const forced=A.filter(a=>a.forced).length;
+  const rd={};pl.forEach(a=>{rd[a.rangVoeu]=(rd[a.rangVoeu]||0)+1});
+  const mr=Math.max(...Object.keys(rd).map(Number),1),mv=Math.max(...Object.values(rd),1);
+  const cols=['#3B82F6','#22C55E','#EAB308','#F97316','#EF4444','#A855F7','#EC4899','#06B6D4'];
+  let h=`<div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-label">Candidats</div><div class="stat-value">${A.length}</div></div>
+    <div class="stat-card green"><div class="stat-label">Placés</div><div class="stat-value">${pl.length}</div><div class="stat-sub">${(pl.length/A.length*100).toFixed(1)}%</div></div>
+    <div class="stat-card red"><div class="stat-label">Non placés</div><div class="stat-value">${np.length}</div></div>
+    <div class="stat-card purple"><div class="stat-label">Postes</div><div class="stat-value">${P.length}</div><div class="stat-sub">${couples.length} couple(s)</div></div>
+    <div class="stat-card orange"><div class="stat-label">Pourvus</div><div class="stat-value">${pp}</div><div class="stat-sub">${P.length?(pp/P.length*100).toFixed(1):0}%</div></div>
+    <div class="stat-card yellow"><div class="stat-label">Vœu 1</div><div class="stat-value">${rd[1]||0}</div></div>
+    <div class="stat-card cyan"><div class="stat-label">Forçages</div><div class="stat-value">${forced}</div></div>
+  </div>`;
+  if(exclP.size)h+=`<div class="alert-box warning">${exclP.size} poste(s) retiré(s)</div>`;
+  if(blockedPairs.length)h+=`<div class="alert-box warning">🚫 ${blockedPairs.length} blocage(s)</div>`;
+  if(forced)h+=`<div class="alert-box info">⚡ ${forced} forçage(s) CIDE appliqué(s)</div>`;
+
+  // Chart
+  h+=`<div class="chart-container"><div class="chart-title">Vœux obtenus</div><div class="bar-chart">`;
+  for(let r=1;r<=mr;r++){const v=rd[r]||0;h+=`<div class="bar-group"><div class="bar" style="height:${mv?(v/mv*110):0}px;background:${cols[(r-1)%cols.length]}"><span class="bar-value">${v}</span></div><div class="bar-label">V${r}</div></div>`}
+  h+='</div></div>';
+
+  // Diocese stats
+  if(dioceses.length){
+    h+=`<div class="chart-container"><div class="chart-title">Par diocèse</div>`;
+    dioceses.forEach(d=>{
+      const dPostes=[...P].filter(p=>getDiocese(p)===d.name);
+      const dPourvus=dPostes.filter(p=>T[p]).length;
+      const pvCount=dPostes.filter(p=>getStatus(p)==='PV').length;
+      const psvCount=dPostes.filter(p=>getStatus(p)==='PSV').length;
+      h+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:10px;border-bottom:1px solid var(--border)">
+        <span class="diocese-dot" style="background:${d.colorPV};width:10px;height:10px"></span>
+        <b>${esc(d.name)}</b>
+        <span style="color:var(--text-muted)">${dPostes.length} postes (${pvCount}PV + ${psvCount}PSV) · ${dPourvus} pourvus</span>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+
+  h+=`<div class="summary-box" style="margin-top:12px"><h3>Tour ${tour}</h3><p>${pl.length}/${A.length} placés. ${pp}/${P.length} postes. ${rd[1]||0} vœu 1. ${forced} forçage(s).</p></div>`;
+  if(np.length){
+    h+=`<h3 style="margin:12px 0 6px;font-size:12px;color:var(--red)">Non placés</h3>`;
+    np.forEach(a=>{const vs=a.voeux.map(v=>{if(exclP.has(v))return`<s style="color:var(--red)">${esc(v)}</s>`;if(isBlocked(a.id,v))return`<span style="color:var(--orange);text-decoration:line-through">${esc(v)} 🚫</span>`;return esc(v)}).join(', ')||'Aucun';
+    h+=`<div class="non-place-item"><h4>${esc(a.nom)} ${esc(a.prenom)} — ${a.priorite} ${a.anciennete}a</h4><p>${vs}</p></div>`});
+  }
+  $('t4').innerHTML=h;
+}
+
+// ==================== DIFF ====================
+function rDiff(){
+  if(!prevRes||!res){$('t6').innerHTML=NR;return}
+  const ch=[];res.attributions.forEach(c=>{const p=prevRes.attributions.find(x=>x.id===c.id);if(p&&p.posteAttribue!==c.posteAttribue)ch.push({...c,tp:!p.posteAttribue&&c.posteAttribue?'gained':p.posteAttribue&&!c.posteAttribue?'lost':'changed',av:p.posteLabel||p.posteAttribue,ap:c.posteLabel||c.posteAttribue})});
+  let h=`<div class="summary-box"><h3>🔄 Diff</h3><p>${ch.length} changement(s)</p></div>`;
+  if(!ch.length)h+=`<div class="alert-box success">Identique.</div>`;
+  else{const g=ch.filter(c=>c.tp==='gained'),m=ch.filter(c=>c.tp==='changed'),l=ch.filter(c=>c.tp==='lost');
+    if(g.length){h+=`<h4 style="color:var(--green);margin:6px 0 4px;font-size:11px">✅ Placés (${g.length})</h4>`;g.forEach(c=>h+=`<div class="diff-item gained"><b>${esc(c.nom)} ${esc(c.prenom)}</b> → ${esc(c.ap)}${c.forced?' ⚡':''}</div>`)}
+    if(m.length){h+=`<h4 style="color:var(--yellow);margin:6px 0 4px;font-size:11px">↔ Modifiés (${m.length})</h4>`;m.forEach(c=>h+=`<div class="diff-item changed"><b>${esc(c.nom)} ${esc(c.prenom)}</b> : ${esc(c.av||'—')} → ${esc(c.ap||'—')}${c.forced?' ⚡':''}</div>`)}
+    if(l.length){h+=`<h4 style="color:var(--red);margin:6px 0 4px;font-size:11px">⬇ Perdus (${l.length})</h4>`;l.forEach(c=>h+=`<div class="diff-item lost"><b>${esc(c.nom)} ${esc(c.prenom)}</b> : ${esc(c.av)} → NON PLACÉ</div>`)}}
+  $('t6').innerHTML=h;
+}
+
+// ==================== DOMINO ====================
+let dominoChains=[];
+function detectDominos(){
+  dominoChains=[];if(!res)return;
+  const currentMap={};
+  res.attributions.forEach(a=>{if(a.posteAttribue)currentMap[a.id]={poste:a.posteAttribue,rang:a.rangVoeu,label:a.posteLabel}});
+  raw.forEach(c=>{if(lockC.has(c.id)&&c._lockedPoste&&!currentMap[c.id])currentMap[c.id]={poste:c._lockedPoste,rang:c.voeux.indexOf(c._lockedPoste)+1,label:c._lockedLabel||c._lockedPoste}});
+
+  const globalAvail=new Set([...allP].filter(p=>!exclP.has(p)));
+  const allCands=raw.filter(c=>!exclC.has(c.id));
+  const sorted=[...allCands].sort((a,b)=>{const d=pi(a.priorite)-pi(b.priorite);return d?d:b.anciennete-a.anciennete});
+  const optTaken={},optAttr=[];
+  // Apply forcings first in optimal too
+  forcedPairs.forEach(f=>{const c=allCands.find(x=>x.id===f.candId);if(c&&globalAvail.has(f.poste)&&!optTaken[f.poste]){optTaken[f.poste]=c;const pr=getPartner(f.poste);if(pr&&globalAvail.has(pr))optTaken[pr]=c}});
+  sorted.forEach(c=>{
+    if(forcedPairs.find(f=>f.candId===c.id)){const f=forcedPairs.find(x=>x.candId===c.id);const pr=getPartner(f.poste);optAttr.push({id:c.id,nom:c.nom,prenom:c.prenom,priorite:c.priorite,anciennete:c.anciennete,posteAttribue:f.poste,posteLabel:pr&&optTaken[pr]?.id===c.id?f.poste+' + '+pr:f.poste,rangVoeu:c.voeux.indexOf(f.poste)+1||null});return}
+    let po=null,rg=null,poLabel=null;
+    for(let v=0;v<c.voeux.length;v++){const voeu=c.voeux[v];if(isBlocked(c.id,voeu))continue;if(coupleAvailable(voeu,optTaken,globalAvail)){po=voeu;rg=v+1;optTaken[voeu]=c;const pr=getPartner(voeu);if(pr){optTaken[pr]=c;poLabel=voeu+' + '+pr}else poLabel=voeu;break}}
+    optAttr.push({id:c.id,nom:c.nom,prenom:c.prenom,priorite:c.priorite,anciennete:c.anciennete,posteAttribue:po,posteLabel:poLabel,rangVoeu:rg});
+  });
+
+  const upgrades=[];
+  optAttr.forEach(opt=>{const cur=currentMap[opt.id];if(!opt.posteAttribue||!cur)return;if(cur.poste===opt.posteAttribue)return;
+    if((opt.rangVoeu||99)<(cur.rang||99))upgrades.push({id:opt.id,nom:opt.nom,prenom:opt.prenom,priorite:opt.priorite,currentPoste:cur.poste,currentRang:cur.rang,betterPoste:opt.posteAttribue,betterLabel:opt.posteLabel,betterRang:opt.rangVoeu})});
+
+  if(!upgrades.length){$('tabDomino').style.display='none';return}
+  const chains=[],processed=new Set();
+  upgrades.forEach(u=>{if(processed.has(u.id))return;const chain=[u];processed.add(u.id);let freed=u.currentPoste;let searching=true;
+    while(searching){searching=false;const next=upgrades.find(x=>!processed.has(x.id)&&(x.currentPoste===freed||(getPartner(freed)&&x.currentPoste===getPartner(freed))));if(next){chain.push(next);processed.add(next.id);freed=next.currentPoste;searching=true}}chains.push(chain)});
+  dominoChains=chains;$('tabDomino').style.display='';renderDominos();
+}
+
+function renderDominos(){
+  if(!dominoChains.length){$('t7').innerHTML='<div class="alert-box success">✅ Attributions optimales.</div>';return}
+  let h=`<div class="summary-box"><h3>🎯 Effets domino</h3><p>${dominoChains.length} chaîne(s) d'amélioration.</p></div>`;
+  dominoChains.forEach((chain,ci)=>{
+    const gain=chain.reduce((s,u)=>s+(u.currentRang-u.betterRang),0);
+    h+=`<div class="domino-chain"><h4>Chaîne ${ci+1} — ${chain.length} candidat(s), gain ${gain} rang(s)</h4>`;
+    chain.forEach((u,si)=>{
+      h+=`<div class="domino-step upgrade">⬆️ <b>${esc(u.nom)} ${esc(u.prenom)}</b> <span style="color:var(--text-dim)">(${u.priorite})</span> <s style="color:var(--red)">V${u.currentRang}</s> → <span style="color:var(--green);font-weight:700">V${u.betterRang} ${esc(u.betterLabel||u.betterPoste)}</span></div>`;
+      if(si<chain.length-1)h+=`<div class="domino-arrow">↓ libère ${esc(u.currentPoste)}</div>`;
+      else h+=`<div class="domino-step freed">📤 Libère: <b>${esc(u.currentPoste)}</b></div>`;
+    });
+    h+=`<div class="domino-actions"><button class="btn btn-green btn-sm" onclick="applyDomino(${ci})">✅ Appliquer</button><button class="btn btn-outline btn-sm" onclick="ignoreDomino(${ci})">Ignorer</button></div></div>`;
+  });
+  if(dominoChains.length>1)h+=`<div style="text-align:center;margin-top:12px"><button class="btn btn-green" onclick="applyAllDominos()">✅ Tout appliquer</button></div>`;
+  $('t7').innerHTML=h;
+}
+
+function applyDomino(ci){
+  if(!dominoChains[ci])return;save();
+  dominoChains[ci].forEach(u=>{
+    if(lockC.has(u.id)){lockC.delete(u.id);const c=raw.find(x=>x.id===u.id);if(c){lockP.delete(u.currentPoste);const pr=getPartner(u.currentPoste);if(pr)lockP.delete(pr);delete c._lockedPoste;delete c._lockedLabel}}
+    if(res){const a=res.attributions.find(x=>x.id===u.id);if(a){if(a.posteAttribue&&res.takenPosts[a.posteAttribue]){delete res.takenPosts[a.posteAttribue];const pr=getPartner(a.posteAttribue);if(pr)delete res.takenPosts[pr]}
+      a.posteAttribue=u.betterPoste;a.posteLabel=u.betterLabel;a.rangVoeu=u.betterRang;a.statut='PLACÉ';const c=raw.find(x=>x.id===u.id);res.takenPosts[u.betterPoste]=c;const pr=getPartner(u.betterPoste);if(pr)res.takenPosts[pr]=c}}
+    mLog.push({t:'ad',l:`Domino: ${u.nom} V${u.currentRang}→V${u.betterRang}`,time:now()});
+  });
+  dominoChains.splice(ci,1);renderAll();detectDominos();autoSave();
+}
+function ignoreDomino(ci){dominoChains.splice(ci,1);renderDominos();if(!dominoChains.length)$('tabDomino').style.display='none'}
+function applyAllDominos(){if(!confirm('Appliquer toutes les chaînes ?'))return;save();while(dominoChains.length)applyDomino(0)}
+
+// ==================== PV ====================
+function showPV(id){
+  const a=res?.attributions.find(x=>x.id===id);if(!a)return;
+  let h=`<div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:var(--bg-surface)">
+    <p style="text-align:center;font-size:9px;color:var(--text-dim);margin-bottom:8px">PV — TOUR ${tour}</p>
+    <p style="font-size:12px;margin-bottom:4px"><b>${esc(a.nom)} ${esc(a.prenom)}</b></p>
+    <p style="font-size:10px;color:var(--text-muted);margin-bottom:8px">${a.priorite} · ${a.anciennete}a · Rang ${a.ordre}${a.forced?' · ⚡ FORÇAGE CIDE':''}</p>
+    <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px">
+    <tr style="background:var(--bg-card)"><th style="padding:4px 6px;text-align:left;border:1px solid var(--border)">Vœux</th><th style="padding:4px 6px;border:1px solid var(--border)">Statut</th></tr>`;
+  a.voeux.forEach((v,i)=>{
+    const isA=a.posteAttribue===v,bl=isBlocked(a.id,v),ex=exclP.has(v);
+    const taker=res.takenPosts[v];const taken=taker&&taker.id!==a.id;
+    const partner=getPartner(v);const label=partner?v+' + '+partner:v;const code=getCode(v);
+    let st,detail='';
+    if(isA){st=a.forced?'⚡ FORCÉ':'✅ ATTRIBUÉ'}
+    else if(bl){st='🚫 Refusé';detail='Refus prononcé'}
+    else if(ex){st='🚫 Retiré';detail='PSV annulé'}
+    else if(taken){st='❌ Pris';detail='par '+esc(taker.nom)+' '+esc(taker.prenom)+' ('+taker.priorite+', '+taker.anciennete+'a)'}
+    else{st='⬜ —'}
+    h+=`<tr><td style="padding:3px 6px;border:1px solid var(--border)">V${i+1} — ${esc(label)}${code?' ['+esc(code)+']':''}</td><td style="padding:3px 6px;border:1px solid var(--border);text-align:center;font-size:9px">${st}${detail?' <span style="color:var(--text-dim)">'+detail+'</span>':''}</td></tr>`;
+  });
+  h+=`</table><p style="font-size:12px;font-weight:700;text-align:center;padding:8px;border-radius:var(--radius-sm);${a.statut==='PLACÉ'?'background:var(--green-bg);color:var(--green)':'background:var(--red-bg);color:var(--red)'}">${a.statut}${a.posteLabel?' — '+esc(a.posteLabel):''}</p></div>`;
+  h+=`<div style="margin-top:8px;text-align:center"><button class="btn btn-outline btn-sm" onclick="printPV(${id})">🖨️</button></div>`;
+  $('mpC').innerHTML=h;$('mPV').classList.add('visible');
+}
+
+function printPV(id){
+  const a=res?.attributions.find(x=>x.id===id);if(!a)return;
+  const w=window.open('','_blank');let vr='';
+  a.voeux.forEach((v,i)=>{const isA=a.posteAttribue===v,bl=isBlocked(a.id,v),ex=exclP.has(v);const taker=res.takenPosts[v];const taken=taker&&taker.id!==a.id;const pr=getPartner(v);const lb=pr?v+' + '+pr:v;const code=getCode(v);const st=isA?(a.forced?'FORCÉ':'ATTRIBUÉ'):bl?'REFUSÉ':ex?'Retiré':taken?'Pris par '+taker.nom+' '+taker.prenom+' ('+taker.priorite+')':'—';vr+=`<tr><td style="padding:3px 6px;border:1px solid #ccc">V${i+1} — ${lb}${code?' ['+code+']':''}</td><td style="padding:3px 6px;border:1px solid #ccc;text-align:center">${st}</td></tr>`});
+  w.document.write(`<!DOCTYPE html><html><head><style>body{font-family:Arial;padding:24px;font-size:11px}h1{font-size:15px;text-align:center;color:#1F4E79;border-bottom:2px solid #1F4E79;padding-bottom:6px}table{width:100%;border-collapse:collapse;margin:12px 0}.r{text-align:center;padding:10px;font-weight:700;font-size:13px;margin-top:12px;border-radius:3px}</style></head><body>
+    <h1>PV — TOUR ${tour}</h1><p><b>${a.nom} ${a.prenom}</b> · ${a.priorite} · ${a.anciennete}a · Rang ${a.ordre}${a.forced?' · ⚡ FORÇAGE':''}</p>
+    <table><tr style="background:#1F4E79;color:#fff"><th style="padding:3px 6px">Vœux</th><th style="padding:3px 6px">Statut</th></tr>${vr}</table>
+    <div class="r" style="background:${a.statut==='PLACÉ'?'#C6EFCE':'#FFC7CE'}">${a.statut}${a.posteLabel?' — '+a.posteLabel:''}</div>
+    <p style="margin-top:20px;font-size:9px;color:#999;text-align:center">${new Date().toLocaleDateString('fr-FR')}</p></body></html>`);
+  w.document.close();w.print();
+}
+
+$('btnPVAll').addEventListener('click',()=>{
+  if(!res)return;const w=window.open('','_blank');
+  let h='<!DOCTYPE html><html><head><style>body{font-family:Arial;padding:16px;font-size:10px}h1{font-size:14px;text-align:center;color:#1F4E79;border-bottom:2px solid #1F4E79;padding-bottom:5px}.pv{page-break-after:always;padding:12px;border:1px solid #ccc;margin-bottom:12px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{padding:3px 5px;border:1px solid #ccc;font-size:9px}th{background:#1F4E79;color:#fff}.r{text-align:center;padding:7px;font-weight:700;font-size:11px;margin-top:8px;border-radius:2px}</style></head><body>';
+  h+=`<h1>PV — TOUR ${tour}</h1>`;
+  res.attributions.forEach(a=>{
+    h+=`<div class="pv"><p><b>${a.nom} ${a.prenom}</b> · ${a.priorite} · ${a.anciennete}a · Rg ${a.ordre}${a.forced?' · ⚡':''}</p><table><tr><th>Vœu</th><th>Statut</th></tr>`;
+    a.voeux.forEach((v,i)=>{const isA=a.posteAttribue===v,bl=isBlocked(a.id,v),ex=exclP.has(v);const taker=res.takenPosts[v];const taken=taker&&taker.id!==a.id;const pr=getPartner(v);const code=getCode(v);const st=isA?(a.forced?'FORCÉ':'ATTRIBUÉ'):bl?'REFUSÉ':ex?'Retiré':taken?'Pris par '+taker.nom+' '+taker.prenom+' ('+taker.priorite+')':'—';h+=`<tr><td>V${i+1} — ${v}${pr?' + '+pr:''}${code?' ['+code+']':''}</td><td>${st}</td></tr>`});
+    h+=`</table><div class="r" style="background:${a.statut==='PLACÉ'?'#C6EFCE':'#FFC7CE'}">${a.statut}${a.posteLabel?' — '+a.posteLabel:''}</div></div>`;
+  });h+='</body></html>';w.document.write(h);w.document.close();w.print();
+});
+
+// ==================== EXPORT EXCEL ====================
+$('btnExp').addEventListener('click',()=>{
+  if(!res)return;const wb=XLSX.utils.book_new();const{attributions:A,takenPosts:T,allPostes:P}=res;
+  const pl=A.filter(a=>a.statut==='PLACÉ'),np=A.filter(a=>a.statut!=='PLACÉ');
+
+  // Sheet 1: Par candidat (with voeux, diocese, code)
+  const s1=[['N°','Nom','Prénom','Priorité','Ancienneté','Diocèse','Code Rectorat','Poste attribué','Rang','Statut','Forçage','Vœu 1','Vœu 2','Vœu 3','Vœu 4','Vœu 5','Vœu 6','Vœu 7','Vœu 8']];
+  A.forEach(a=>{const row=[a.ordre,a.nom,a.prenom,a.priorite,a.anciennete,a.posteAttribue?getDiocese(a.posteAttribue):'',a.posteAttribue?getCode(a.posteAttribue):'',a.posteLabel||'',a.rangVoeu?'Vœu '+a.rangVoeu:'',a.statut,a.forced?'OUI':''];for(let v=0;v<8;v++)row.push(a.voeux[v]||'');s1.push(row)});
+  const ws1=XLSX.utils.aoa_to_sheet(s1);ws1['!cols']=[{wch:5},{wch:16},{wch:12},{wch:8},{wch:8},{wch:14},{wch:12},{wch:30},{wch:8},{wch:12},{wch:8},{wch:20},{wch:20},{wch:20},{wch:20},{wch:20},{wch:20},{wch:20},{wch:20}];
+  ws1['!autofilter']={ref:'A1:S1'};
+  XLSX.utils.book_append_sheet(wb,ws1,'Par candidat');
+
+  // Sheet 2: Par poste (with diocese, status, code)
+  const s2=[['Diocèse','Poste','Statut PV/PSV','Code Rectorat','Poste lié','Candidat','Priorité','Ancienneté','Rang','Forçage']];
+  P.forEach(p=>{const c=T[p];const partner=getPartner(p)||'';const dio=getDiocese(p);const st=getStatus(p);const code=getCode(p);
+    if(c){const a=A.find(x=>x.id===c.id);s2.push([dio,p,st,code,partner,c.nom+' '+c.prenom,c.priorite,c.anciennete,a?'Vœu '+a.rangVoeu:'',a?.forced?'OUI':''])}
+    else s2.push([dio,p,st,code,partner,'Non pourvu','','','',''])});
+  const ws2=XLSX.utils.aoa_to_sheet(s2);ws2['!cols']=[{wch:14},{wch:28},{wch:8},{wch:12},{wch:20},{wch:22},{wch:8},{wch:8},{wch:8},{wch:8}];
+  ws2['!autofilter']={ref:'A1:J1'};
+  XLSX.utils.book_append_sheet(wb,ws2,'Par poste');
+
+  // Sheet 3: Détail
+  const s3=[];P.forEach(po=>{const dem=A.filter(a=>a.voeux.includes(po));dem.sort((a,b)=>{const d=pi(a.priorite)-pi(b.priorite);return d?d:b.anciennete-a.anciennete});const r=T[po];
+    s3.push(['POSTE: '+po+(getPartner(po)?' + '+getPartner(po):''),getDiocese(po),getStatus(po),getCode(po),'Retenu: '+(r?r.nom+' '+r.prenom:'Aucun'),dem.length+'c','','']);
+    s3.push(['Rang','Candidat','Priorité','Anc','Vœu','Statut','Détail','Poste obtenu']);
+    dem.forEach((d,i)=>{const vi=d.voeux.indexOf(po)+1,isR=r&&d.id===r.id,bl=isBlocked(d.id,po);let st,dt;if(isR){st=d.forced?'FORCÉ':'ATTRIBUÉ';dt=''}else if(bl){st='REFUSÉ';dt='Bloqué'}else if(d.posteAttribue){st='Ailleurs';dt=d.posteLabel||d.posteAttribue}else{st='NON PLACÉ';dt=''}
+      s3.push([i+1,d.nom+' '+d.prenom,d.priorite,d.anciennete,'V'+vi,st,dt,d.posteLabel||d.posteAttribue||''])});s3.push([])});
+  const ws3=XLSX.utils.aoa_to_sheet(s3);ws3['!cols']=[{wch:7},{wch:22},{wch:10},{wch:8},{wch:8},{wch:14},{wch:24},{wch:24}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Détail');
+
+  // Sheet 4: Stats
+  const rd={};pl.forEach(a=>{rd[a.rangVoeu]=(rd[a.rangVoeu]||0)+1});
+  const s4=[['STATISTIQUES — TOUR '+tour],['Date',new Date().toLocaleDateString('fr-FR')],[],['CANDIDATS'],['Total',A.length],['Placés',pl.length],['Non placés',np.length],['Taux',(pl.length/A.length*100).toFixed(1)+'%'],['Forçages CIDE',A.filter(a=>a.forced).length],[],['POSTES'],['Disponibles',P.length],['Pourvus',Object.keys(T).length],['Couples',couples.length],[],['VŒUX']];
+  for(let r=1;r<=Math.max(...Object.keys(rd).map(Number),0);r++)s4.push(['Vœu '+r,rd[r]||0]);
+  if(dioceses.length){s4.push([]);s4.push(['PAR DIOCÈSE','Postes','PV','PSV','Pourvus']);
+    dioceses.forEach(d=>{const dp=[...P].filter(p=>getDiocese(p)===d.name);s4.push([d.name,dp.length,dp.filter(p=>getStatus(p)==='PV').length,dp.filter(p=>getStatus(p)==='PSV').length,dp.filter(p=>T[p]).length])})}
+  if(exclP.size){s4.push([]);s4.push(['POSTES RETIRÉS']);[...exclP].sort().forEach(p=>s4.push([p,getDiocese(p),getStatus(p)]))}
+  if(blockedPairs.length){s4.push([]);s4.push(['REFUS']);blockedPairs.forEach(bp=>s4.push([bp.candName,bp.poste]))}
+  if(forcedPairs.length){s4.push([]);s4.push(['FORÇAGES CIDE']);forcedPairs.forEach(f=>s4.push([f.candName,f.poste]))}
+  const ws4=XLSX.utils.aoa_to_sheet(s4);ws4['!cols']=[{wch:30},{wch:14},{wch:8},{wch:8},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Statistiques');
+
+  // Sheet 5: PV individuels
+  const s5=[];
+  A.forEach(a=>{
+    s5.push(['PV — TOUR '+tour]);s5.push(['Nom',a.nom,'Prénom',a.prenom]);
+    s5.push(['Priorité',a.priorite,'Ancienneté',a.anciennete+'a','Rang',a.ordre,a.forced?'FORÇAGE CIDE':'']);
+    s5.push(['N°','Vœu','Diocèse','Code','Statut','Attribué à']);
+    a.voeux.forEach((v,i)=>{const isA=a.posteAttribue===v;const taker=T[v];const taken=taker&&taker.id!==a.id;const bl=isBlocked(a.id,v);const ex=exclP.has(v);const pr=getPartner(v);
+      const st=isA?(a.forced?'FORCÉ':'ATTRIBUÉ'):bl?'REFUSÉ':ex?'RETIRÉ':taken?'PRIS':'—';
+      s5.push(['V'+(i+1),v+(pr?' + '+pr:''),getDiocese(v),getCode(v),st,taken&&taker?taker.nom+' '+taker.prenom+' ('+taker.priorite+', '+taker.anciennete+'a)':''])});
+    s5.push(['RÉSULTAT',a.statut+(a.posteLabel?' — '+a.posteLabel:'')]);s5.push([]);s5.push([]);
+  });
+  const ws5=XLSX.utils.aoa_to_sheet(s5);ws5['!cols']=[{wch:12},{wch:28},{wch:14},{wch:12},{wch:14},{wch:24}];
+  XLSX.utils.book_append_sheet(wb,ws5,'PV individuels');
+
+  XLSX.writeFile(wb,`Mouvement_T${tour}_${new Date().toISOString().slice(0,10)}.xlsx`);
+});
+
+// ==================== PRINT ====================
+$('btnPrint').addEventListener('click',()=>{$('printDate').textContent='Tour '+tour+' — '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});window.print()});
+
+// ==================== PERSISTENCE ====================
+const STORAGE_KEY='mouvement_emploi_v6';
+let autoSaveTimer=null;
+function getSessionData(){return buildStateSnapshot()}
+function applySessionData(d){
+  restoreStateSnapshot(d);undoSt=[];$('undoBtn').style.display='none';
+  $('fLabel').textContent='Session restaurée';$('fileInfo').classList.add('visible');
+  refreshUiFromState();
+  stab('t0');document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='t0'));
+}
+function autoSave(){if(!raw.length&&!allP.size)return;clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(getSessionData()));showSaveInd('Sauvé')}catch(e){}},500)}
+function showSaveInd(msg){const i=$('saveInd');i.textContent=msg;i.classList.add('just-saved');setTimeout(()=>{i.classList.remove('just-saved');i.textContent=''},2000)}
+function manualSave(){if(!raw.length&&!allP.size)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(getSessionData()));const b=$('saveBtn');b.classList.add('saving');setTimeout(()=>b.classList.remove('saving'),600);showSaveInd('💾 OK')}catch(e){alert(e.message)}}
+$('btnSaveJSON').addEventListener('click',()=>{if(!raw.length&&!allP.size)return;const d=JSON.stringify(getSessionData(),null,2);const b=new Blob([d],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`Mouvement_T${tour}_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u)});
+$('btnLoadJSON').addEventListener('click',()=>$('fiJSON').click());
+$('fiJSON').addEventListener('change',e=>{if(!e.target.files.length)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);applySessionData(d)}catch(err){alert(err.message)}};r.readAsText(e.target.files[0]);e.target.value=''});
+function restoreSession(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY));if(d)applySessionData(d);$('restoreBanner').style.display='none'}catch(e){clearSession()}}
+function clearSession(){localStorage.removeItem(STORAGE_KEY);$('restoreBanner').style.display='none'}
+(function(){try{const d=localStorage.getItem(STORAGE_KEY);if(d){const p=JSON.parse(d);if((p.raw&&p.raw.length)||(p.allP&&p.allP.length)){$('restoreBanner').style.display='block';const dt=p.savedAt?new Date(p.savedAt).toLocaleString('fr-FR'):'';$('restoreBanner').querySelector('strong').textContent='Session trouvée'+(dt?' ('+dt+')':'')}}}catch(e){}})();
+// Auto-save hooks
+const _save=save;save=function(){_save();autoSave()};
+</script>
+</body>
+</html>
